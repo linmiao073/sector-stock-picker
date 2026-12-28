@@ -329,7 +329,7 @@ const SCORE_W = { A1:1,A2:1,A3:1, B1:1,B2:1,B3:1, C1:.5,C2:.5,C3:.5, D1:1.5,D2:.
   async function getKline(code, days){
     const key=code+'_'+days; if(klineCache[key] && Date.now()-klineCache[key].t<10*60000) return klineCache[key].rows;
     const path=`/appstock/app/fqkline/get?param=${code},day,,,${days},qfq`;
-    const hosts=['https://web.ifzq.gtimg.cn','https://proxy.finance.qq.com/ifzqgtimg'];
+    const hosts=['https://ifzq.gtimg.cn','https://web.ifzq.gtimg.cn','https://proxy.finance.qq.com/ifzqgtimg'];
     let j=null, lastErr=null;
     for(let attempt=0; attempt<2 && !j; attempt++){
       for(const h of hosts){ try{ j=JSON.parse(await fetchText(h+path)); if(j&&j.data&&j.data[code]) break; j=null; }catch(e){ lastErr=e; } }
