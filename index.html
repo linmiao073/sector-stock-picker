@@ -506,8 +506,8 @@ const SCORE_W = { A1:1,A2:1,A3:1, B1:1,B2:1,B3:1, C1:.5,C2:.5,C3:.5, D1:1.5,D2:.
     $('poolMeta').textContent='建池 '+p.created+' · 第 '+day+' / '+POOL_DAYS+' 天';
     const codes=p.items.map(x=>x.code); const quotes=await getQuotes(codes.map(txCode));
     const chg=p.items.map(x=>quotes[x.code]? pct(quotes[x.code].price, x.price0):null).filter(v=>v!=null);
-    const upN=chg.filter(v=>v>0).length, avg=chg.reduce((a,b)=>a+b,0)/(chg.length||1);
-    $('poolSummary').textContent='池子 '+p.items.length+' 只 · 入池以来平均 '+fmtPct(avg)+' · 上涨 '+upN+' 只 / 下跌 '+(chg.length-upN)+' 只';
+    const upN=chg.filter(v=>v>0.05).length, dnN=chg.filter(v=>v<-0.05).length, avg=chg.reduce((a,b)=>a+b,0)/(chg.length||1);
+    $('poolSummary').textContent='池子 '+p.items.length+' 只 · 入池以来平均 '+fmtPct(avg)+' · 上涨 '+upN+' 只 / 下跌 '+dnN+' 只 / 平 '+Math.max(0,chg.length-upN-dnN)+' 只';
     const order=t=>t==='突破候选'?0:t==='异动观察'?1:2;
     const items=p.items.slice().sort((a,b)=> order(a.tier)-order(b.tier)||b.score-a.score);
     $('poolList').innerHTML=items.map(x=>{ const q=quotes[x.code]; const c=q? pct(q.price,x.price0):null; const now=poolScores[x.code];
