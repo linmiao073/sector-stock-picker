@@ -264,7 +264,7 @@ const SCORE_W = { A1:1,A2:1,A3:1, B1:1,B2:1,B3:1, C1:.5,C2:.5,C3:.5, D1:1.5,D2:.
   function cls(v){ return v>0?'up':v<0?'down':''; }
   function fmtAmt(a){ return a>=1e8? (a/1e8).toFixed(1)+'亿' : (a/1e4).toFixed(0)+'万'; }
   async function pool(items, worker, size, onDone){ const out=new Array(items.length); let i=0, done=0; await Promise.all(Array.from({length:Math.min(size,items.length)},async()=>{ while(i<items.length){ const k=i++; try{ out[k]=await worker(items[k],k); }catch(e){ out[k]=null; } done++; if(onDone) onDone(done,items.length);} })); return out; }
-  async function fetchText(url){ const r=await fetch(url,{cache:'no-store'}); if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }
+  async function fetchText(url){ try{ const r=await fetch(url,{cache:'no-store'}); if(!r.ok) throw new Error('HTTP '+r.status); return await r.text(); }catch(e){ throw new Error(/Failed to fetch|NetworkError/.test(e.message)? '网络连接失败' : e.message); } }
   function loadScriptVar(url, varName, gbk){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=url; if(gbk) s.charset='gbk'; const h=setTimeout(()=>rej(new Error('请求超时')),12000);
     s.onload=()=>{ clearTimeout(h); const v=window[varName]; v? res(v): rej(new Error('返回为空')); }; s.onerror=()=>{ clearTimeout(h); rej(new Error('网络错误')); }; document.head.appendChild(s); }); }
 
@@ -301,8 +301,15 @@ const SCORE_W = { A1:1,A2:1,A3:1, B1:1,B2:1,B3:1, C1:.5,C2:.5,C3:.5, D1:1.5,D2:.
   // ---------- 数据 ----------
   async function getKline(code, days){
     const key=code+'_'+days; if(klineCache[key] && Date.now()-klineCache[key].t<10*60000) return klineCache[key].rows;
-    const url=`https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=${code},day,,,${days},qfq`;
-    const j=JSON.parse(await fetchText(url)); const d=j.data&&j.data[code];
+    const path=`/appstock/app/fqkline/get?param=${code},day,,,${days},qfq`;
+    const hosts=['https://web.ifzq.gtimg.cn','https://proxy.finance.qq.com/ifzqgtimg'];
+    let j=null, lastErr=null;
+    for(let attempt=0; attempt<2 && !j; attempt++){
+      for(const h of hosts){ try{ j=JSON.parse(await fetchText(h+path)); if(j&&j.data&&j.data[code]) break; j=null; }catch(e){ lastErr=e; } }
+      if(!j && attempt===0) await new Promise(r=>setTimeout(r,600));
+    }
+    if(!j) throw new Error('行情接口暂时无法访问，请稍后重试'+(lastErr&&lastErr.message? '（'+lastErr.message+'）':''));
+    const d=j.data[code];
     const rows=(d&&(d.qfqday||d.day)||[]).map(x=>[x[0],+x[1],+x[2],+x[3],+x[4],+x[5]]);
     klineCache[key]={t:Date.now(),rows}; return rows;
   }
