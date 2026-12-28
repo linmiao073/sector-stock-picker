@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1419">
+<script>try{var t=localStorage.getItem('ssp_theme');if(!t)t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t;}catch(e){}</script>
 <title>板块优先选股</title>
 <link rel="preconnect" href="https://web.ifzq.gtimg.cn">
 <link rel="preconnect" href="https://qt.gtimg.cn">
@@ -12,11 +13,19 @@
   :root{
     --bg:#0f1419;--card:#171e26;--card2:#1e2731;--line:#263240;--text:#e6edf3;--muted:#8b98a5;
     --up:#f04444;--down:#22c55e;--accent:#f7b955;--accent2:#5aa9ff;
+    --header:rgba(15,20,25,.92);--text2:#c4cdd6;--hover:#27323e;--ring:rgba(247,185,85,.4);
+    color-scheme:dark;
+  }
+  html[data-theme="light"]{
+    --bg:#f4f6f8;--card:#ffffff;--card2:#f0f2f5;--line:#e2e6eb;--text:#1f2430;--muted:#6b7280;
+    --up:#d92d20;--down:#16a34a;--accent:#d97a06;--accent2:#2563eb;
+    --header:rgba(255,255,255,.92);--text2:#4b5563;--hover:#e6eaef;--ring:rgba(217,122,6,.35);
+    color-scheme:light;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Noto Sans SC",sans-serif;font-size:15px;-webkit-font-smoothing:antialiased}
   body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
-  header{position:sticky;top:0;z-index:10;background:rgba(15,20,25,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  header{position:sticky;top:0;z-index:10;background:var(--header);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
   .hwrap{display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
   header h1{font-size:17px;font-weight:600}
   header .sub{font-size:11px;color:var(--muted);margin-top:2px}
@@ -47,7 +56,7 @@
   .score{font-size:20px;font-weight:700;color:var(--accent);min-width:40px;text-align:right}
   .inputrow{display:flex;gap:8px;margin-bottom:12px}
   .inputrow input{flex:1;background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font-size:15px;min-width:0}
-  .inputrow input:focus{outline:2px solid rgba(247,185,85,.4)}
+  .inputrow input:focus{outline:2px solid var(--ring)}
   .status{text-align:center;color:var(--muted);font-size:13px;padding:28px 0}
   .status.err{color:var(--up)}
   .detail{font-size:13px;line-height:1.7}
@@ -57,7 +66,7 @@
   .notice{font-size:11px;color:var(--muted);line-height:1.6;padding:10px 4px 0}
   .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
   details summary{cursor:pointer;color:var(--muted);font-size:13px;padding:4px 0}
-  details ul{padding:12px 0 4px 18px;font-size:13px;line-height:1.8;color:#c4cdd6}
+  details ul{padding:12px 0 4px 18px;font-size:13px;line-height:1.8;color:var(--text2)}
   .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#000c;color:#fff;padding:9px 14px;border-radius:10px;font-size:13px;z-index:50;opacity:0;pointer-events:none;transition:opacity .2s;max-width:86vw}
   .toast.show{opacity:1}
   .empty{padding:20px 0;text-align:center;color:var(--muted);font-size:13px;line-height:1.8}
@@ -70,7 +79,7 @@
   .segbtn.on{color:#1a1300;background:var(--accent);border-color:var(--accent);font-weight:600}
   .sug{padding:8px 10px;border:1px solid var(--line);border-top:0;background:var(--card2);font-size:14px;cursor:pointer}
   .sug:first-child{border-radius:0 0 0 0}
-  .sug:hover{background:#27323e}
+  .sug:hover{background:var(--hover)}
 </style>
 </head>
 <body>
@@ -80,7 +89,7 @@
       <h1>板块优先选股</h1>
       <div class="sub" id="hsub">先选板块 · 再选个股 · 量价规则</div>
     </div>
-    <button class="btn ghost" id="refreshBtn">刷新</button>
+    <div style="display:flex;gap:6px"><button class="btn ghost" id="themeBtn" aria-label="切换亮暗风格">☀️</button><button class="btn ghost" id="refreshBtn">刷新</button></div>
   </div>
 </header>
 
@@ -530,6 +539,8 @@ const SCORE_W = { A1:1,A2:1,A3:1, B1:1,B2:1,B3:1, C1:.5,C2:.5,C3:.5, D1:1.5,D2:.
   function switchView(v){ currentView=v; document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
     ['sector','check','watch','pool'].forEach(x=>{ $('view-'+x).style.display=x===v?'block':'none'; }); if(v==='pool') renderPool(); }
   document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
+  const themeBtn=$('themeBtn'); const syncThemeBtn=()=>{ themeBtn.textContent=document.documentElement.dataset.theme==='light'?'🌙':'☀️'; themeBtn.title=document.documentElement.dataset.theme==='light'?'切换到暗色':'切换到亮色'; };
+  themeBtn.addEventListener('click',()=>{ const next=document.documentElement.dataset.theme==='light'?'dark':'light'; document.documentElement.dataset.theme=next; try{localStorage.setItem('ssp_theme',next);}catch(e){} syncThemeBtn(); toast(next==='light'?'已切换为亮色':'已切换为暗色'); }); syncThemeBtn();
   $('refreshBtn').addEventListener('click',()=>{ sectorCache={}; klineCache={}; boards={hy:[],gn:[]}; scanCache=null; loadSectors(boardType); if(currentView==='watch') renderWatch(); toast('已刷新'); });
 
   // ---------- 启动 ----------
