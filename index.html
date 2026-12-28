@@ -265,6 +265,23 @@ function scoreStock(rows, quote){
   const recentAvg = vol.slice(-3).reduce((a,b)=>a+b,0)/3;
   hit('E1', recentAvg >= wAvgVol*RULES.e1Mult, '量比横盘期 '+(recentAvg/wAvgVol).toFixed(1)+' 倍');
   hit('E2', quote && quote.turnover>=RULES.turnoverMin && quote.turnover<=RULES.turnoverMax, quote? (+quote.turnover).toFixed(2)+'%':'');
+  // ---- 起爆质量（仅对突破日评估，对应「4 号起爆」） ----
+  if(r.hits.includes('D1')){
+    const avg5 = vol.slice(n-6, n-1).reduce((a,b)=>a+b,0)/5;
+    const q1 = avg5>0 && vol[n-1] >= avg5*2;
+    const rng = high[n-1]-low[n-1]; const q2 = rng>0 && (close[n-1]-low[n-1])/rng >= 0.67;
+    let inBand=0, tot=0; for(let i=Math.max(0,n-20); i<n; i++){ tot+=vol[i]; if(Math.abs(close[i]/close[n-1]-1)<=0.15) inBand+=vol[i]; }
+    const q3 = tot>0 && inBand/tot >= 0.7;
+    let q4=false, depth=0;
+    if(anomaly>=0 && n-2>anomaly){ const pit=Math.min(...low.slice(anomaly, n-1)); depth=pct(priorHigh, pit); q4 = depth>=5 && depth<=30; }
+    const qn=[q1,q2,q3,q4].filter(Boolean).length;
+    r.info.q = { n:qn, grade: qn>=4?'高':qn>=2?'中':'低', detail:[
+      q1? 'Q1 量能 ≥2 倍':'Q1 量能不足 2 倍',
+      q2? 'Q2 收在上 1/3':'Q2 收盘偏弱',
+      q3? 'Q3 筹码集中 '+Math.round(inBand/tot*100)+'%':'Q3 筹码分散 '+Math.round(inBand/tot*100)+'%',
+      q4? 'Q4 坑深 '+depth.toFixed(1)+'%': (depth? 'Q4 坑深 '+depth.toFixed(1)+'% 超范围':'Q4 无明显回踩') ].join(' · ') };
+    r.info.breakoutFail = !q2 || close[n-1] < rows[n-1][1];
+  }
   // 分档
   const bHit = r.hits.includes('B1') || r.hits.includes('B2');
   if(r.score >= 6 && bHit) r.tier = r.hits.includes('D1') ? '突破候选' : '异动观察';
@@ -447,16 +464,18 @@ const SCORE_W = { A1:1,A2:1,A3:1, B1:1,B2:1,B3:1, C1:.5,C2:.5,C3:.5, D1:1.5,D2:.
   $('scanToPool').addEventListener('click',()=>{ $('poolFromScan').click(); if(scanCache) switchView('pool'); });
 
   // ---------- 个股体检 ----------
-  function tierTag(t){ const c=t==='突破候选'?'tier-a':t==='异动观察'?'tier-b':'tier-x'; return `<span class="tag ${c}">${t}</span>`; }
+  function tierTag(t,info){ const c=t==='突破候选'?'tier-a':t==='异动观察'?'tier-b':'tier-x'; const txt=t==='异动观察'?'异动观察 · 等 4 号突破':t;
+    return `<span class="tag ${c}">${txt}</span>` + (info&&info.q? `<span class="tag ${info.q.grade==='高'?'tier-a':info.q.grade==='中'?'ok':'no'}" title="${info.q.detail}">起爆质量 ${info.q.grade}</span>`:''); }
   function renderResult(r, compact){
     if(r.reasons.length && r.info.blocked) return `<div class="row" style="cursor:default"><div><div class="name">${r.name||r.code} <span class="muted">${r.code}</span></div><div class="meta">剔除：${r.reasons.join('、')}</div></div><div class="tag tier-x">剔除</div></div>`;
-    const i=r.info; const head=`<div class="row" style="cursor:default"><div><div class="name">${r.name} <span class="muted">${r.code}</span> ${tierTag(r.tier)}</div>
+    const i=r.info; const head=`<div class="row" style="cursor:default"><div><div class="name">${r.name} <span class="muted">${r.code}</span> ${tierTag(r.tier,i)}</div>
       <div class="meta">5日 ${fmtPct(i.ret5)} · 20日 ${fmtPct(i.ret20)} · 60日 ${fmtPct(i.ret60)} · 换手 ${i.E2||'—'} ${i.anomalyDate? '· 异动日 '+i.anomalyDate:''}</div></div><div class="score">${r.score.toFixed(1)}</div></div>`;
     if(compact) return head;
     const li=id=>{ const ok=r.hits.includes(id); return `<li><span class="k">${id}</span>${ok? (i[id]||'命中') : '<span class="muted">未命中</span>'}</li>`; };
     return `<div class="card" style="background:var(--card2)">${head}
       <div class="detail"><div class="muted" style="margin:6px 0 2px">横盘窗口 ${i.window||''} · 均线 MA5/MA10/MA20 = ${(i.ma||[]).join(' / ')} · 前高 ${i.priorHigh? i.priorHigh.toFixed(2):'—'}（${i.distHigh>0? '收盘距前高 '+i.distHigh.toFixed(1)+'%':'已越过前高'}）</div>
-      <ul style="padding-left:18px;line-height:1.8">${['A1','A2','A3','B1','B2','B3','C1','C2','C3','D1','D2','E1','E2'].map(li).join('')}</ul></div></div>`;
+      <ul style="padding-left:18px;line-height:1.8">${['A1','A2','A3','B1','B2','B3','C1','C2','C3','D1','D2','E1','E2'].map(li).join('')}</ul>
+      ${i.q? `<div class="notice" style="padding-top:6px;border-top:1px solid var(--line);margin-top:6px">起爆质量 ${i.q.grade}（${i.q.n}/4）：${i.q.detail}${i.breakoutFail? '。注意：突破日收在开盘价下方或收盘偏弱，警惕假突破，跌破突破位即离场。':'。'}</div>`:''}</div></div>`;
   }
   async function checkOne(code){
     const c=txCode(code); if(!c) throw new Error('代码格式不正确');
@@ -521,13 +540,13 @@ const SCORE_W = { A1:1,A2:1,A3:1, B1:1,B2:1,B3:1, C1:.5,C2:.5,C3:.5, D1:1.5,D2:.
     const items=p.items.slice().sort((a,b)=> order(a.tier)-order(b.tier)||b.score-a.score);
     $('poolList').innerHTML=items.map(x=>{ const q=quotes[x.code]; const c=q? pct(q.price,x.price0):null; const now=poolScores[x.code];
       const st=c==null?'':c>=5?'<span class="tag tier-a">走强</span>':c<=-5?'<span class="tag tier-x">走弱</span>':'<span class="tag ok">跟踪中</span>';
-      return `<div class="row" data-code="${x.code}"><div><div class="name">${x.name} <span class="muted">${x.code}</span> <span class="tag ${x.tier==='突破候选'?'tier-a':'tier-b'}">${x.tier} ${x.score}</span>${now? '<span class="tag">现 '+now.tier+' '+now.score.toFixed(1)+'</span>':''}</div>
+      return `<div class="row" data-code="${x.code}"><div><div class="name">${x.name} <span class="muted">${x.code}</span> <span class="tag ${x.tier==='突破候选'?'tier-a':'tier-b'}">${x.tier==='异动观察'?'异动观察 · 等 4 号':x.tier} ${x.score}</span>${now? '<span class="tag">现 '+now.tier+' '+now.score.toFixed(1)+'</span>'+(now.q? '<span class="tag '+(now.q.grade==='高'?'tier-a':now.q.grade==='中'?'ok':'no')+'" title="'+now.q.detail+'">起爆质量 '+now.q.grade+'</span>':''):''}</div>
       <div class="meta">入池 ${x.price0} · 现在 ${q? q.price:'—'} · 今日 ${q? fmtPct(q.pct):''} · 换手 ${q? q.turnover+'%':''}</div></div>
       <div class="num ${c==null?'':cls(c)}">${c==null?'—':fmtPct(c)}<div class="muted">入池以来</div></div>${st}</div>`; }).join('');
     $('poolList').querySelectorAll('.row').forEach(el=>el.addEventListener('click',async()=>{ $('codeInput').value=el.dataset.code; switchView('check'); runCheck(); }));
   }
   $('poolRescore').addEventListener('click',async()=>{ const p=getPool(); $('poolRescore').disabled=true; toast('重新打分中…'); poolScores={};
-    await pool(p.items, async x=>{ try{ const r=await checkOne(x.code); poolScores[x.code]={tier:r.tier, score:r.score}; }catch(e){} }, 6);
+    await pool(p.items, async x=>{ try{ const r=await checkOne(x.code); poolScores[x.code]={tier:r.tier, score:r.score, q:r.info.q}; }catch(e){} }, 6);
     $('poolRescore').disabled=false; renderPool(); toast('打分完成'); });
   $('poolFromScan').addEventListener('click',()=>{ if(!scanCache){ toast('请先在板块页运行全市场扫描'); switchView('sector'); return; }
     const ok=scanCache.results.filter(r=>r.tier==='突破候选'||r.tier==='异动观察'); if(!ok.length){ toast('扫描结果没有候选'); return; }
