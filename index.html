@@ -234,7 +234,7 @@ function scoreStock(rows, quote){
   const wAvgVol = vol.slice(winStart, winEnd+1).reduce((a,b)=>a+b,0)/(winEnd-winStart+1);
   const recentAvg = vol.slice(-3).reduce((a,b)=>a+b,0)/3;
   hit('E1', recentAvg >= wAvgVol*RULES.e1Mult, '量比横盘期 '+(recentAvg/wAvgVol).toFixed(1)+' 倍');
-  hit('E2', quote && quote.turnover>=RULES.turnoverMin && quote.turnover<=RULES.turnoverMax, quote? '换手 '+quote.turnover+'%':'');
+  hit('E2', quote && quote.turnover>=RULES.turnoverMin && quote.turnover<=RULES.turnoverMax, quote? (+quote.turnover).toFixed(2)+'%':'');
   // 分档
   const bHit = r.hits.includes('B1') || r.hits.includes('B2');
   if(r.score >= 6 && bHit) r.tier = r.hits.includes('D1') ? '突破候选' : '异动观察';
