@@ -82,6 +82,21 @@
   .sug{padding:8px 10px;border:1px solid var(--line);border-top:0;background:var(--card2);font-size:14px;cursor:pointer}
   .sug:first-child{border-radius:0 0 0 0}
   .sug:hover{background:var(--hover)}
+  .tabs button{font-size:13px;padding:9px 0}
+  .tag.j-bull{color:var(--accent);border-color:rgba(247,185,85,.5);font-weight:600}
+  .tag.j-bear{color:var(--down);border-color:rgba(34,197,94,.45);font-weight:600}
+  .tag.j-mid{color:var(--accent2);border-color:rgba(90,169,255,.45)}
+  .tag.r-hit{background:var(--accent);color:#1a1300;border-color:var(--accent);font-weight:700}
+  .tag.r-miss{background:var(--down);color:#031a0b;border-color:var(--down);font-weight:700}
+  .tag.r-dev{opacity:.7}
+  .tk-wrap{overflow-x:auto;margin-top:8px;-webkit-overflow-scrolling:touch}
+  .tk{border-collapse:collapse;font-size:12px;min-width:520px;width:100%}
+  .tk th{color:var(--muted);font-weight:500;text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+  .tk td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .tk th:first-child,.tk td:first-child{text-align:left}
+  .tk td.l{text-align:left;white-space:normal;min-width:150px}
+  .judge-box{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.7;margin:8px 0}
+  .judge-box b{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -101,6 +116,7 @@
     <button data-view="check">个股体检</button>
     <button data-view="watch">自选</button>
     <button data-view="pool">股票池</button>
+    <button data-view="track">一周记录</button>
   </div>
 
   <!-- ===== 视图：板块 ===== -->
@@ -192,6 +208,27 @@
       </div>
       <div id="poolList"></div>
       <div class="notice">入池价 = 建池当日收盘价；跟踪期 7 天。状态按入池以来涨跌幅粗分：≥ +5% 走强、≤ -5% 走弱、其余跟踪中。「重新打分」会按最新 K 线重算档位和总分。仅作研究参考，不构成投资建议。</div>
+    </div>
+  </section>
+  <!-- ===== 视图：一周记录（定时任务每日 15:10 写入 data/pool_track.json） ===== -->
+  <section id="view-track" style="display:none">
+    <div id="trackListWrap">
+      <div class="card">
+        <h3><span>一周记录 <span class="muted" id="trackMeta"></span></span><button class="btn" id="trackRefresh" style="font-size:12px;padding:5px 9px">刷新</button></h3>
+        <div id="trackSummary" style="font-size:13px;line-height:1.7"></div>
+        <div id="trackJudge" class="muted" style="margin:4px 0 8px;line-height:1.7"></div>
+        <div id="trackList"></div>
+        <div class="notice">记录按模式选出的个股：入池时间/入池价、每日开高低收、涨跌幅、换手、量比、评分；每日收盘后给出「分析判断」，并用次日涨跌回填「复盘」（看多：次日≥+1% 命中、≤-1% 失误；看空反之；中性：次日波动<2% 命中）。点击个股查看逐日记录。仅作研究参考，不构成投资建议。</div>
+      </div>
+    </div>
+    <div id="trackDetail" style="display:none">
+      <span class="back" id="backToTrack">← 返回记录列表</span>
+      <div class="card">
+        <h3><span><span id="tdName"></span> <span class="muted" id="tdCode"></span></span><span class="muted" id="tdEntry"></span></h3>
+        <div id="tdJudge"></div>
+        <div class="tk-wrap"><table class="tk" id="tdTable"></table></div>
+        <div id="tdReview" class="muted" style="margin-top:8px;line-height:1.7"></div>
+      </div>
     </div>
   </section>
 </main>
@@ -603,9 +640,51 @@ const SCORE_W = { A1:1,A2:1,A3:1, B1:1,B2:1,B3:1, C1:.5,C2:.5,C3:.5, D1:1.5,D2:.
   $('pushToPool').addEventListener('click',pushToPool); $('pushToPool2').addEventListener('click',pushToPool);
   loadPush();
 
+  // ---------- 一周记录（入池时间 / 逐日涨跌换手 / 分析判断 / 次日复盘） ----------
+  let TRACK=null, trackCode=null;
+  const VIEW_CLS={'看多':'j-bull','看空':'j-bear','中性':'j-mid'}, RES_CLS={'命中':'r-hit','失误':'r-miss','偏差':'r-dev'};
+  async function loadTrack(force){
+    if(TRACK && !force){ renderTrack(); return; }
+    try{
+      const r=await fetch('https://raw.githubusercontent.com/linmiao073/sector-stock-picker/main/data/pool_track.json?t='+Date.now(),{cache:'no-store'});
+      if(!r.ok) throw new Error('http '+r.status); TRACK=await r.json(); trackCode=null; $('trackDetail').style.display='none'; $('trackListWrap').style.display='block'; renderTrack();
+    }catch(e){ $('trackList').innerHTML='<div class="status err">一周记录加载失败（'+e.message+'），稍后点「刷新」重试</div>'; $('trackSummary').textContent=''; $('trackJudge').textContent=''; $('trackMeta').textContent=''; }
+  }
+  function lastRec(st){ return st.daily && st.daily.length? st.daily[st.daily.length-1] : null; }
+  function statReviews(stocks){ const o={}; stocks.forEach(st=>st.daily.forEach(d=>{ if(d.review&&d.review.result){ const k=d.judge.view; o[k]=o[k]||{命中:0,失误:0,偏差:0}; o[k][d.review.result]++; } })); return o; }
+  function renderTrack(){
+    const t=TRACK; if(!t) return; const last=t.days[t.days.length-1]; const stocks=Object.values(t.stocks||{});
+    $('trackMeta').textContent='建池 '+t.created+' · 更新 '+(t.updated||'').slice(5);
+    $('trackSummary').innerHTML='第 '+last.day+' 天 · 池子 '+stocks.length+' 只 · 入池以来平均 <b class="'+cls(last.avg)+'">'+fmtPct(last.avg)+'</b> · 上涨 '+last.up+' / 下跌 '+last.down+' · 已记录 '+t.days.length+' 个交易日';
+    const jt=last.judge_today||{}; const rp=last.review_prev||{}; const all=statReviews(stocks);
+    $('trackJudge').innerHTML='今日判断：看多 '+(jt['看多']||0)+' · 中性 '+(jt['中性']||0)+' · 看空 '+(jt['看空']||0)
+      +(Object.keys(rp).length? '<br>昨日判断复盘：命中 '+(rp['命中']||0)+' · 失误 '+(rp['失误']||0)+' · 偏差 '+(rp['偏差']||0):'')
+      +(Object.keys(all).length? '<br>累计复盘：'+Object.keys(all).map(v=>v+' 命中 '+all[v]['命中']+' / 失误 '+all[v]['失误']+' / 偏差 '+all[v]['偏差']).join('；'):'');
+    const viewOrder={'看多':0,'中性':1,'看空':2};
+    const items=stocks.slice().sort((a,b)=>{ const ra=lastRec(a), rb=lastRec(b); return viewOrder[ra.judge.view]-viewOrder[rb.judge.view] || rb.chg_pool-ra.chg_pool; });
+    $('trackList').innerHTML=items.map(st=>{ const r=lastRec(st); if(!r) return ''; const g=r.group==='新突破'?'tier-a':r.group==='延续强势'?'tier-a':r.group==='走弱'?'tier-x':'ok';
+      return `<div class="row" data-code="${st.code}"><div><div class="name">${st.name} <span class="muted">${st.code}</span> <span class="tag ${VIEW_CLS[r.judge.view]}">${r.judge.view}</span>${r.group!=='跟踪中'? '<span class="tag '+g+'">'+r.group+'</span>':''}</div>
+      <div class="meta">入池 ${st.entry_date.slice(5)} @ ${st.entry_price}（${st.tier}${st.entry_score? ' '+st.entry_score:''}）· 今日 ${fmtPct(r.pct)} · 换手 ${r.turnover}% · 量比 ${r.vol_ratio}</div></div>
+      <div class="num ${cls(r.chg_pool)}">${fmtPct(r.chg_pool)}<div class="muted">入池以来</div></div></div>`; }).join('');
+    $('trackList').querySelectorAll('.row').forEach(el=>el.addEventListener('click',()=>openTrack(el.dataset.code)));
+  }
+  function openTrack(code){
+    const st=TRACK.stocks[code]; if(!st) return; trackCode=code;
+    $('trackListWrap').style.display='none'; $('trackDetail').style.display='block'; window.scrollTo({top:0});
+    const r=lastRec(st); $('tdName').textContent=st.name; $('tdCode').textContent=st.code;
+    $('tdEntry').textContent='入池 '+st.entry_date+' @ '+st.entry_price+' · '+(st.tier==='异动观察'?'异动观察 · 等 4 号突破':st.tier)+(st.entry_score? ' '+st.entry_score:'');
+    $('tdJudge').innerHTML='<div class="judge-box"><b>'+r.date.slice(5)+' 判断：'+r.judge.view+'</b> — '+r.judge.reason+'<br><span class="muted">现价 '+r.close+' · 今日 '+fmtPct(r.pct)+' · 换手 '+r.turnover+'% · 量比 '+r.vol_ratio+' · 评分 '+r.score+' · 命中 '+((r.d1?'D1 ':'')+(r.hits||'')).trim()+' · 现价较入池 '+fmtPct(r.chg_pool)+'</span></div>';
+    $('tdTable').innerHTML='<thead><tr><th>日期</th><th>收盘</th><th>当日</th><th>入池来</th><th>换手%</th><th>量比</th><th>评分</th><th>分组</th><th>判断</th><th>次日复盘</th></tr></thead><tbody>'
+      +st.daily.map(d=>{ const rv=d.review; return `<tr><td>${d.date.slice(5)}</td><td>${d.close}</td><td class="${cls(d.pct)}">${fmtPct(d.pct)}</td><td class="${cls(d.chg_pool)}">${fmtPct(d.chg_pool)}</td><td>${d.turnover}</td><td>${d.vol_ratio}</td><td>${d.score}</td><td class="l">${d.group}</td><td class="l"><span class="tag ${VIEW_CLS[d.judge.view]}">${d.judge.view}</span> <span style="color:var(--text2)">${d.judge.reason}</span></td><td class="l">${rv? '<span class="tag '+RES_CLS[rv.result]+'">'+rv.result+'</span> 次日 '+fmtPct(rv.next_pct):'<span class="muted">待次日验证</span>'}</td></tr>`; }).join('')
+      +'</tbody>';
+    const rs=st.daily.filter(d=>d.review&&d.review.result); $('tdReview').textContent=rs.length? '逐日复盘：'+rs.map(d=>d.date.slice(5)+' '+d.review.text).join('；') : '';
+  }
+  $('backToTrack').addEventListener('click',()=>{ $('trackDetail').style.display='none'; $('trackListWrap').style.display='block'; });
+  $('trackRefresh').addEventListener('click',()=>loadTrack(true));
+
   // ---------- 视图切换 ----------
   function switchView(v){ currentView=v; document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
-    ['sector','check','watch','pool'].forEach(x=>{ $('view-'+x).style.display=x===v?'block':'none'; }); if(v==='pool') renderPool(); }
+    ['sector','check','watch','pool','track'].forEach(x=>{ $('view-'+x).style.display=x===v?'block':'none'; }); if(v==='pool') renderPool(); if(v==='track') loadTrack(); }
   document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
   const themeBtn=$('themeBtn'); const syncThemeBtn=()=>{ themeBtn.textContent=document.documentElement.dataset.theme==='light'?'🌙':'☀️'; themeBtn.title=document.documentElement.dataset.theme==='light'?'切换到暗色':'切换到亮色'; };
   themeBtn.addEventListener('click',()=>{ const next=document.documentElement.dataset.theme==='light'?'dark':'light'; document.documentElement.dataset.theme=next; try{localStorage.setItem('ssp_theme',next);}catch(e){} syncThemeBtn(); toast(next==='light'?'已切换为亮色':'已切换为暗色'); }); syncThemeBtn();
@@ -616,7 +695,7 @@ const SCORE_W = { A1:1,A2:1,A3:1, B1:1,B2:1,B3:1, C1:.5,C2:.5,C3:.5, D1:1.5,D2:.
     const ok=await loadSectors(boardType, true);
     if(ok && reopen){ if([...boards.hy,...boards.gn].some(x=>x.node===reopen)) openSector(reopen); else { $('sectorDetail').style.display='none'; $('sectorCard').style.display='block'; } }
     if(currentView==='watch') renderWatch().catch(()=>{}); if(currentView==='pool') renderPool().catch(()=>{});
-    loadPush();
+    loadPush(); if(currentView==='track') loadTrack(true);
     b.disabled=false; b.textContent='刷新';
     toast(ok? '已刷新 '+new Date().toLocaleTimeString('zh-CN',{hour12:false}) : '刷新失败：行情接口暂时无法访问，请稍后重试');
   });

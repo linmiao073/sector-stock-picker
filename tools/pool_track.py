@@ -1,19 +1,42 @@
 #!/usr/bin/env python3
-"""股票池一周跟踪：对 12-28 建池的 46 只逐只计算入池以来涨跌幅、当日涨跌/换手，并按最新 K 线重算 A–E 规则打分，
-标记 新突破 / 延续强势 / 走弱 / 跟踪中。数据：腾讯实时报价 + 日 K（腾讯 ifzq，失败回退新浪）。
-用法：python3 pool_track.py            # 输出一行 JSON（含 text 手机可读摘要），并把当日快照追加到 data/pool_track.json
+"""股票池一周跟踪（记录 + 判断 + 次日复盘）。
+对建池的个股逐只记录：入池时间/入池价、每日 开高低收/涨跌幅/换手/量比/评分/分组，
+并给出当日「分析判断」（看多/中性/看空 + 理由），次日运行时自动回填「复盘」（判断是否命中）。
+数据：腾讯实时报价 + 日 K（腾讯 ifzq，失败回退新浪）。
+用法：python3 pool_track.py            # 输出一行 JSON（含 text 手机可读摘要），并把记录写到 data/pool_track.json
       python3 pool_track.py --pool a.json
+记录文件格式 data/pool_track.json：
+{ created, updated, days:[{date,day,avg,up,down,judge:{看多:[命中,失误,偏差],...}}],
+  stocks:{ code:{ code,name,tier,entry_date,entry_price,entry_score,
+                  daily:[{date,open,high,low,close,pct,turnover,vol_ratio,score,group,
+                          judge:{view,reason}, review:{next_pct,result,text} }] } } }
 """
-import json, os, sys, datetime as dt, concurrent.futures as cf
+import json, os, sys, time, datetime as dt, concurrent.futures as cf
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from intraday_check import DEFAULT_POOL, quotes, kline
+
+# 12-28 建池时的入池总分（来自建池推送）
+ENTRY_SCORE = {'002530': 10, '600868': 10, '002645': 10, '002559': 10, '000582': 9, '600428': 8, '300092': 8, '600579': 7, '002448': 9, '600843': 9,
+               '002580': 8.5, '002733': 8.5, '000768': 8.5, '002366': 8.5, '600058': 8.5, '002145': 8.5, '603969': 8.5, '002617': 8, '002255': 8, '000738': 8,
+               '600765': 8, '300358': 8, '300320': 7.5, '601678': 7.5, '300341': 7.5, '002734': 7.5, '000985': 7.5, '000777': 7.5, '603308': 7, '600468': 7,
+               '002258': 7, '000546': 7, '002380': 7, '600391': 6.5, '600719': 6.5, '300415': 6.5, '300217': 6.5, '601177': 6.5, '300407': 6.5, '002584': 6,
+               '600714': 6, '600986': 6, '002012': 6, '301696': 6, '600793': 6, '002480': 6}
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HIST = os.path.join(HERE, '..', 'data', 'pool_track.json')
 
 
 def kline_with_today(code, q):
-    rows = [r[:] for r in kline(code)]
+    last = None
+    for attempt in range(5):
+        try:
+            raw = kline(code)
+            break
+        except Exception as e:  # noqa  新浪偶发限流，稍后重试
+            last = e; time.sleep(1.5 * (attempt + 1))
+    else:
+        raise last
+    rows = [[r[0]] + [float(x) for x in r[1:]] for r in raw]
     today = dt.date.today().isoformat()
     if rows and rows[-1][0] >= today:
         rows = rows[:-1]
@@ -28,7 +51,7 @@ def ret(rows, n):
 
 
 def score(code, q):
-    """按 rules.md A–E 规则打分（B2 用成交量倍数）。返回 dict(score, d1, window_low, anomaly)"""
+    """按 rules.md A–E 规则打分（B2 用成交量倍数）。"""
     k = kline_with_today(code, q)
     cl = [r[4] for r in k]; hi = [r[2] for r in k]; lo = [r[3] for r in k]; vo = [r[5] for r in k]; dates = [r[0] for r in k]
     n = len(cl)
@@ -55,12 +78,12 @@ def score(code, q):
             hit.add(kk); sc += W[kk]
     turn = q['turnover']
     h('A1', amp <= 8); h('A2', dd <= 8); h('A3', r60 is not None and r60 < 30)
-    ad = ''
+    anomaly = ''
     if an >= 0:
         h('B1', True); h('B2', True)
         after = cl[an + 1:]
         h('B3', (not after or min(after) >= min(wc) * 0.995) and cl[-1] >= cl[-2] * 0.995)
-        ad = dates[an][5:]
+        anomaly = dates[an][5:]
     h('C1', m5 >= m10); h('C2', m10 >= m20 * 0.99); h('C3', cl[-1] >= m5 * 0.98)
     prev_high = max(hi[-41:-1]) if n > 41 else max(hi[:-1])
     d1 = cl[-1] >= prev_high
@@ -71,7 +94,50 @@ def score(code, q):
         h('D2', dist <= 3)
     wavg = sum(vo[wStart:wEnd + 1]) / len(wc) if wc else 0
     h('E1', wavg and sum(vo[-3:]) / 3 >= wavg * 1.2); h('E2', 1 <= turn <= 20)
-    return dict(score=round(sc, 1), d1=d1, window_low=round(min(lo[wStart:wEnd + 1]), 2), anomaly=ad)
+    avg5v = sum(vo[-6:-1]) / 5 if n > 5 else 0
+    return dict(score=round(sc, 1), d1=d1, prev_high=round(prev_high, 2), window_low=round(min(lo[wStart:wEnd + 1]), 2),
+                anomaly=anomaly, ma5=round(m5, 2), ma10=round(m10, 2), vol_ratio=round(vo[-1] / avg5v, 2) if avg5v else 0,
+                hits=''.join(sorted(hit, key=lambda x: ('ABCDE'.index(x[0]), x))))
+
+
+def judge(code, q, s, tier, chg, group):
+    """当日分析判断：返回 (view, reason)。view ∈ 看多/中性/看空"""
+    price, pct = q['price'], q['pct']; vr = s['vol_ratio']
+    rng = q['high'] - q['low']; pos = (price - q['low']) / rng if rng > 0 else 0.5
+    if group == '新突破':
+        return '看多', '新突破近40日前高 %.2f，量比 %.1f%s' % (s['prev_high'], vr, '，收在日内高位' if pos >= 0.67 else '')
+    if s['d1'] and pct > 0 and vr >= 1.2:
+        return '看多', '站稳前高 %.2f 之上，量比 %.1f 放量' % (s['prev_high'], vr)
+    if price < s['window_low']:
+        return '看空', '跌破横盘窗口低点 %.2f，起爆结构失效' % s['window_low']
+    if chg <= -5 and pct < 0:
+        return '看空', '入池以来 %.1f%% 且今日继续下跌，趋势走坏' % chg
+    if pct <= -3 and vr >= 1.5:
+        return '看空', '放量下跌（今日 %+.2f%%，量比 %.1f）' % (pct, vr)
+    if price < s['ma10'] and pct < 0:
+        return '看空', '收在 10 日线 %.2f 下方，短期转弱' % s['ma10']
+    if tier == '突破候选' and s['prev_high'] * 0.98 <= price <= s['prev_high'] * 1.04 and pct < 0 and vr < 0.8:
+        return '看多', '回踩起爆位 %.2f 缩量（量比 %.1f），视为洗盘' % (s['prev_high'], vr)
+    if s['score'] >= 7 and price >= s['ma5'] and pct >= 0:
+        return '看多', '均线多头、评分 %.1f，站在 5 日线 %.2f 上方' % (s['score'], s['ma5'])
+    if price >= s['ma5'] and pct > 0:
+        return '中性', '站上 5 日线 %.2f 但量能不足（量比 %.1f），观望' % (s['ma5'], vr)
+    if price < s['ma5'] and price >= s['ma10']:
+        return '中性', '5 日线 %.2f 与 10 日线 %.2f 之间震荡' % (s['ma5'], s['ma10'])
+    return '中性', '方向未明：评分 %.1f，量比 %.1f，等待量价确认' % (s['score'], vr)
+
+
+def review_of(view, next_pct):
+    """用次日涨跌检验当日判断。返回 (result, text)"""
+    if next_pct is None:
+        return None, ''
+    if view == '看多':
+        r = '命中' if next_pct >= 1 else '失误' if next_pct <= -1 else '偏差'
+    elif view == '看空':
+        r = '命中' if next_pct <= -1 else '失误' if next_pct >= 1 else '偏差'
+    else:
+        r = '命中' if abs(next_pct) < 2 else '偏差'
+    return r, '判断%s，次日 %+.2f%% → %s' % (view, next_pct, r)
 
 
 def main():
@@ -79,60 +145,112 @@ def main():
     if '--pool' in sys.argv:
         pool = json.load(open(sys.argv[sys.argv.index('--pool') + 1], encoding='utf-8'))
     items = pool['items']; created = pool.get('created', '2026-12-28')
-    now = dt.datetime.now()
+    now = dt.datetime.now(); today = now.date().isoformat()
     qs = quotes([i[0] for i in items])
 
+    # 读取历史记录
+    try:
+        hist = json.load(open(HIST, encoding='utf-8'))
+    except Exception:
+        hist = {}
+    if hist.get('created') != created or 'stocks' not in hist:
+        hist = {'created': created, 'days': [], 'stocks': {}}
+
     def one(it):
-        code, name, tier, price0 = it
-        q = qs.get(str(code))
+        if isinstance(it, dict):
+            code, name, tier, price0, escore = it['code'], it['name'], it['tier'], it.get('price0') or it.get('price', 0), it.get('score', 0)
+        else:
+            code, name, tier, price0 = it[:4]; escore = ENTRY_SCORE.get(str(it[0]), 0)
+        code = str(code); q = qs.get(code)
         if not q or q['price'] <= 0:
             return None
         try:
-            s = score(str(code), q)
+            s = score(code, q)
         except Exception as e:  # noqa
-            s = dict(score=None, d1=False, window_low=0, anomaly='', err=str(e))
+            return dict(code=code, name=name, err=str(e))
         chg = (q['price'] / price0 - 1) * 100
         if tier == '异动观察' and s['d1']:
             grp = '新突破'
         elif chg >= 10:
             grp = '延续强势'
-        elif chg <= -5 or (s['window_low'] and q['price'] < s['window_low']) or (s['score'] is not None and s['score'] < 6):
+        elif chg <= -5 or q['price'] < s['window_low'] or (s['score'] < 6 and q['pct'] < 0):
             grp = '走弱'
         else:
             grp = '跟踪中'
-        return dict(code=code, name=name, tier=tier, price0=price0, price=q['price'], pct=round(q['pct'], 2), chg_pool=round(chg, 2),
-                    turnover=round(q['turnover'], 2), score=s['score'], anomaly=s['anomaly'], group=grp)
+        view, reason = judge(code, q, s, tier, chg, grp)
+        return dict(code=code, name=name, tier=tier, price0=price0, entry_score=escore, price=q['price'], open=q['open'], high=q['high'], low=q['low'],
+                    pct=round(q['pct'], 2), chg_pool=round(chg, 2), turnover=round(q['turnover'], 2), score=s['score'], group=grp,
+                    vol_ratio=s['vol_ratio'], anomaly=s['anomaly'], d1=s['d1'], prev_high=s['prev_high'], ma5=s['ma5'], ma10=s['ma10'],
+                    hits=s['hits'], judge=dict(view=view, reason=reason))
 
-    with cf.ThreadPoolExecutor(6) as ex:
+    with cf.ThreadPoolExecutor(3) as ex:
         rows = [r for r in ex.map(one, items) if r]
+    errs = [r for r in rows if r.get('err')]
+    rows = [r for r in rows if not r.get('err')]
+
+    # 写入每只股票的 daily 记录，并回填复盘
+    for r in rows:
+        st = hist['stocks'].setdefault(r['code'], dict(code=r['code'], name=r['name'], tier=r['tier'], entry_date=created, entry_price=r['price0'], entry_score=r['entry_score'], daily=[]))
+        st['name'] = r['name']; st['group'] = r['group']
+        if r['entry_score']: st['entry_score'] = r['entry_score']
+        rec = dict(date=today, open=r['open'], high=r['high'], low=r['low'], close=r['price'], pct=r['pct'], chg_pool=r['chg_pool'],
+                   turnover=r['turnover'], vol_ratio=r['vol_ratio'], score=r['score'], group=r['group'], judge=r['judge'],
+                   d1=r['d1'], hits=r['hits'], prev_high=r['prev_high'], ma5=r['ma5'], ma10=r['ma10'])
+        st['daily'] = [d for d in st['daily'] if d['date'] != today] + [rec]
+        st['daily'].sort(key=lambda d: d['date'])
+        for i, d in enumerate(st['daily']):
+            if i + 1 < len(st['daily']):
+                res, txt = review_of(d['judge']['view'], st['daily'][i + 1]['pct'])
+                d['review'] = dict(next_pct=st['daily'][i + 1]['pct'], result=res, text=txt)
+            else:
+                d.pop('review', None)
+
+    # 每日汇总 + 判断复盘统计
     chgs = [r['chg_pool'] for r in rows]
     avg = round(sum(chgs) / len(chgs), 2) if chgs else 0
     up = sum(1 for c in chgs if c > 0.05); down = sum(1 for c in chgs if c < -0.05)
     day_n = (now.date() - dt.date.fromisoformat(created)).days
-    lines = ['股票池跟踪 第 %d 天（建池 %s）· 平均 %+.2f%%（涨 %d 跌 %d）' % (day_n, created[5:], avg, up, down)]
-    for g in ('新突破', '延续强势', '走弱'):
-        sel = [r for r in rows if r['group'] == g]
-        if sel:
-            lines.append('【%s】' % g)
-            lines += ['- %s %s · 入池以来 %+.2f%% · 今日 %+.2f%%' % (r['name'], r['code'], r['chg_pool'], r['pct']) for r in sorted(sel, key=lambda r: -r['chg_pool'])]
-    mid = sorted([r for r in rows if r['group'] == '跟踪中'], key=lambda r: -r['chg_pool'])[:5]
-    if mid:
-        lines.append('【跟踪中·入池以来涨幅前 5】')
-        lines += ['- %s %s · 入池以来 %+.2f%% · 今日 %+.2f%%' % (r['name'], r['code'], r['chg_pool'], r['pct']) for r in mid]
-    # 历史快照：连续记录一周
-    try:
-        hist = json.load(open(HIST, encoding='utf-8')) if os.path.exists(HIST) else {'created': created, 'days': []}
-    except Exception:
-        hist = {'created': created, 'days': []}
-    hist['days'] = [d for d in hist['days'] if d['date'] != now.date().isoformat()]
-    hist['days'].append(dict(date=now.date().isoformat(), time=now.strftime('%H:%M'), day=day_n, avg=avg, up=up, down=down,
-                             items=[{k: r[k] for k in ('code', 'name', 'tier', 'group', 'price', 'pct', 'chg_pool', 'turnover', 'score')} for r in rows]))
+    jd = {v: dict(命中=0, 失误=0, 偏差=0, total=0) for v in ('看多', '中性', '看空')}
+    for st in hist['stocks'].values():
+        if st['daily'] and st['daily'][-1]['date'] == today:
+            jd[st['daily'][-1]['judge']['view']]['total'] += 1
+    # 上一交易日的判断 → 今日验证
+    prev = {}
+    for st in hist['stocks'].values():
+        d = st['daily']
+        if len(d) >= 2 and d[-1]['date'] == today and d[-2].get('review'):
+            res = d[-2]['review']['result']
+            if res: prev[res] = prev.get(res, 0) + 1
+            if res: jd[d[-2]['judge']['view']][res] += 1
+    hist['days'] = [d for d in hist['days'] if d['date'] != today]
+    hist['days'].append(dict(date=today, day=day_n, avg=avg, up=up, down=down, judge_today={v: jd[v]['total'] for v in jd}, review_prev=prev))
+    hist['days'].sort(key=lambda d: d['date'])
+    hist['updated'] = now.strftime('%Y-%m-%d %H:%M')
     try:
         os.makedirs(os.path.dirname(HIST), exist_ok=True)
         json.dump(hist, open(HIST, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     except Exception:
         pass
+
+    # 手机可读摘要
+    lines = ['股票池跟踪 第 %d 天（建池 %s）· 平均 %+.2f%%（涨 %d 跌 %d）' % (day_n, created[5:], avg, up, down)]
+    if prev:
+        lines.append('昨日判断复盘：命中 %d · 失误 %d · 偏差 %d' % (prev.get('命中', 0), prev.get('失误', 0), prev.get('偏差', 0)))
+    fmt = lambda r: '- %s %s · 入池以来 %+.2f%% · 今日 %+.2f%% · 换手 %.1f%% · 判断%s（%s）' % (r['name'], r['code'], r['chg_pool'], r['pct'], r['turnover'], r['judge']['view'], r['judge']['reason'])
+    for g in ('新突破', '延续强势', '走弱'):
+        sel = [r for r in rows if r['group'] == g]
+        if sel:
+            lines.append('【%s】' % g); lines += [fmt(r) for r in sorted(sel, key=lambda r: -r['chg_pool'])]
+    vt = lambda r: {'看多': 0, '中性': 1, '看空': 2}[r['judge']['view']]
+    bull = sorted([r for r in rows if r['judge']['view'] == '看多'], key=lambda r: -r['chg_pool'])
+    if bull:
+        lines.append('【明日看多 %d 只】' % len(bull)); lines += [fmt(r) for r in bull[:10]]
+        if len(bull) > 10: lines.append('（看多共 %d 只，仅列前 10，完整记录见网页「一周记录」）' % len(bull))
+    mid = sorted([r for r in rows if r['group'] == '跟踪中' and r['judge']['view'] != '看多'], key=lambda r: -r['chg_pool'])[:5]
+    if mid:
+        lines.append('【跟踪中·涨幅前 5】'); lines += [fmt(r) for r in mid]
     print(json.dumps(dict(time=now.strftime('%Y-%m-%d %H:%M'), day=day_n, count=len(rows), avg=avg, up=up, down=down,
+                          errors=errs, review_prev=prev, judge_today={v: jd[v]['total'] for v in jd},
                           groups={g: sum(1 for r in rows if r['group'] == g) for g in ('新突破', '延续强势', '走弱', '跟踪中')},
                           text='\n'.join(lines), rows=rows), ensure_ascii=False))
 

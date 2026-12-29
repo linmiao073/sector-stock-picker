@@ -3,519 +3,1537 @@
  "days": [
   {
    "date": "2026-12-29",
-   "time": "15:00",
    "day": 1,
    "avg": -0.36,
    "up": 22,
    "down": 23,
-   "items": [
+   "judge_today": {
+    "看多": 9,
+    "中性": 25,
+    "看空": 12
+   },
+   "review_prev": {}
+  }
+ ],
+ "stocks": {
+  "002530": {
+   "code": "002530",
+   "name": "金财互联",
+   "tier": "突破候选",
+   "entry_date": "2026-12-28",
+   "entry_price": 7.92,
+   "entry_score": 10,
+   "daily": [
     {
-     "code": "002530",
-     "name": "金财互联",
-     "tier": "突破候选",
-     "group": "跟踪中",
-     "price": 8.06,
+     "date": "2026-12-29",
+     "open": 7.91,
+     "high": 8.28,
+     "low": 7.73,
+     "close": 8.06,
      "pct": 1.77,
      "chg_pool": 1.77,
      "turnover": 13.2,
-     "score": null
-    },
-    {
-     "code": "600868",
-     "name": "梅雁吉祥",
-     "tier": "突破候选",
+     "vol_ratio": 1.13,
+     "score": 8.0,
      "group": "跟踪中",
-     "price": 2.79,
+     "judge": {
+      "view": "看多",
+      "reason": "均线多头、评分 8.0，站在 5 日线 7.62 上方"
+     },
+     "d1": false,
+     "hits": "A1A2B1B2B3C1C2C3D2E1E2",
+     "prev_high": 8.16,
+     "ma5": 7.62,
+     "ma10": 7.23
+    }
+   ],
+   "group": "跟踪中"
+  },
+  "600868": {
+   "code": "600868",
+   "name": "梅雁吉祥",
+   "tier": "突破候选",
+   "entry_date": "2026-12-28",
+   "entry_price": 2.89,
+   "entry_score": 10,
+   "daily": [
+    {
+     "date": "2026-12-29",
+     "open": 2.76,
+     "high": 3.04,
+     "low": 2.73,
+     "close": 2.79,
      "pct": -3.46,
      "chg_pool": -3.46,
      "turnover": 15.97,
-     "score": null
-    },
-    {
-     "code": "002645",
-     "name": "华宏科技",
-     "tier": "突破候选",
+     "vol_ratio": 2.46,
+     "score": 6.5,
      "group": "跟踪中",
-     "price": 15.2,
+     "judge": {
+      "view": "看空",
+      "reason": "放量下跌（今日 -3.46%，量比 2.5）"
+     },
+     "d1": false,
+     "hits": "A1A2B1B2C1C2C3E1E2",
+     "prev_high": 2.89,
+     "ma5": 2.64,
+     "ma10": 2.56
+    }
+   ],
+   "group": "跟踪中"
+  },
+  "002645": {
+   "code": "002645",
+   "name": "华宏科技",
+   "tier": "突破候选",
+   "entry_date": "2026-12-28",
+   "entry_price": 14.89,
+   "entry_score": 10,
+   "daily": [
+    {
+     "date": "2026-12-29",
+     "open": 15.33,
+     "high": 15.63,
+     "low": 14.3,
+     "close": 15.2,
      "pct": 2.08,
      "chg_pool": 2.08,
      "turnover": 19.99,
-     "score": null
-    },
-    {
-     "code": "002559",
-     "name": "亚威股份",
-     "tier": "突破候选",
+     "vol_ratio": 3.45,
+     "score": 9.0,
      "group": "跟踪中",
-     "price": 8.1,
+     "judge": {
+      "view": "看多",
+      "reason": "站稳前高 14.89 之上，量比 3.5 放量"
+     },
+     "d1": true,
+     "hits": "A1A2B1B2B3C1C2C3D1E1E2",
+     "prev_high": 14.89,
+     "ma5": 13.61,
+     "ma10": 12.89
+    }
+   ],
+   "group": "跟踪中"
+  },
+  "002559": {
+   "code": "002559",
+   "name": "亚威股份",
+   "tier": "突破候选",
+   "entry_date": "2026-12-28",
+   "entry_price": 8.16,
+   "entry_score": 10,
+   "daily": [
+    {
+     "date": "2026-12-29",
+     "open": 8.01,
+     "high": 8.25,
+     "low": 7.91,
+     "close": 8.1,
      "pct": -0.74,
      "chg_pool": -0.74,
      "turnover": 6.09,
-     "score": null
-    },
-    {
-     "code": "000582",
-     "name": "北部湾港",
-     "tier": "突破候选",
+     "vol_ratio": 0.67,
+     "score": 6.5,
      "group": "跟踪中",
-     "price": 8.77,
+     "judge": {
+      "view": "中性",
+      "reason": "方向未明：评分 6.5，量比 0.7，等待量价确认"
+     },
+     "d1": false,
+     "hits": "A1A2B1B2C1C2C3E1E2",
+     "prev_high": 8.45,
+     "ma5": 7.97,
+     "ma10": 7.81
+    }
+   ],
+   "group": "跟踪中"
+  },
+  "000582": {
+   "code": "000582",
+   "name": "北部湾港",
+   "tier": "突破候选",
+   "entry_date": "2026-12-28",
+   "entry_price": 8.86,
+   "entry_score": 9,
+   "daily": [
+    {
+     "date": "2026-12-29",
+     "open": 8.78,
+     "high": 8.83,
+     "low": 8.63,
+     "close": 8.77,
      "pct": -1.02,
      "chg_pool": -1.02,
      "turnover": 1.94,
-     "score": null
-    },
-    {
-     "code": "600428",
-     "name": "中远海特",
-     "tier": "突破候选",
+     "vol_ratio": 1.19,
+     "score": 6.0,
      "group": "跟踪中",
-     "price": 13.62,
+     "judge": {
+      "view": "中性",
+      "reason": "方向未明：评分 6.0，量比 1.2，等待量价确认"
+     },
+     "d1": false,
+     "hits": "A2B1B2C1C2C3D2E1E2",
+     "prev_high": 8.98,
+     "ma5": 8.44,
+     "ma10": 8.31
+    }
+   ],
+   "group": "跟踪中"
+  },
+  "600428": {
+   "code": "600428",
+   "name": "中远海特",
+   "tier": "突破候选",
+   "entry_date": "2026-12-28",
+   "entry_price": 13.64,
+   "entry_score": 8,
+   "daily": [
+    {
+     "date": "2026-12-29",
+     "open": 13.64,
+     "high": 13.97,
+     "low": 13.51,
+     "close": 13.62,
      "pct": -0.15,
      "chg_pool": -0.15,
      "turnover": 1.52,
-     "score": null
-    },
-    {
-     "code": "300092",
-     "name": "科新机电",
-     "tier": "突破候选",
+     "vol_ratio": 1.01,
+     "score": 7.0,
      "group": "跟踪中",
-     "price": 12.94,
+     "judge": {
+      "view": "中性",
+      "reason": "方向未明：评分 7.0，量比 1.0，等待量价确认"
+     },
+     "d1": false,
+     "hits": "A2B1B2B3C1C2C3D2E1E2",
+     "prev_high": 13.93,
+     "ma5": 13.57,
+     "ma10": 13.01
+    }
+   ],
+   "group": "跟踪中"
+  },
+  "300092": {
+   "code": "300092",
+   "name": "科新机电",
+   "tier": "突破候选",
+   "entry_date": "2026-12-28",
+   "entry_price": 13.01,
+   "entry_score": 8,
+   "daily": [
+    {
+     "date": "2026-12-29",
+     "open": 12.9,
+     "high": 13.1,
+     "low": 12.55,
+     "close": 12.94,
      "pct": -0.54,
      "chg_pool": -0.54,
      "turnover": 4.67,
-     "score": null
-    },
+     "vol_ratio": 1.27,
+     "score": 5.0,
+     "group": "走弱",
+     "judge": {
+      "view": "中性",
+      "reason": "方向未明：评分 5.0，量比 1.3，等待量价确认"
+     },
+     "d1": false,
+     "hits": "B1B2C1C2C3D2E1E2",
+     "prev_high": 13.09,
+     "ma5": 12.48,
+     "ma10": 12.12
+    }
+   ],
+   "group": "走弱"
+  },
+  "600579": {
+   "code": "600579",
+   "name": "中化装备",
+   "tier": "突破候选",
+   "entry_date": "2026-12-28",
+   "entry_price": 7.03,
+   "entry_score": 7,
+   "daily": [
     {
-     "code": "600579",
-     "name": "中化装备",
-     "tier": "突破候选",
-     "group": "跟踪中",
-     "price": 7.22,
+     "date": "2026-12-29",
+     "open": 6.66,
+     "high": 7.3,
+     "low": 6.66,
+     "close": 7.22,
      "pct": 2.7,
      "chg_pool": 2.7,
      "turnover": 6.47,
-     "score": null
-    },
-    {
-     "code": "002448",
-     "name": "中原内配",
-     "tier": "异动观察",
+     "vol_ratio": 1.44,
+     "score": 5.5,
      "group": "跟踪中",
-     "price": 10.31,
+     "judge": {
+      "view": "中性",
+      "reason": "站上 5 日线 6.84 但量能不足（量比 1.4），观望"
+     },
+     "d1": false,
+     "hits": "B1B2B3C1C2C3E1E2",
+     "prev_high": 7.93,
+     "ma5": 6.84,
+     "ma10": 6.57
+    }
+   ],
+   "group": "跟踪中"
+  },
+  "002448": {
+   "code": "002448",
+   "name": "中原内配",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 10.56,
+   "entry_score": 9,
+   "daily": [
+    {
+     "date": "2026-12-29",
+     "open": 10.24,
+     "high": 10.41,
+     "low": 10.13,
+     "close": 10.31,
      "pct": -2.37,
      "chg_pool": -2.37,
      "turnover": 6.1,
-     "score": null
-    },
-    {
-     "code": "600843",
-     "name": "上工申贝",
-     "tier": "异动观察",
+     "vol_ratio": 1.74,
+     "score": 6.5,
      "group": "跟踪中",
-     "price": 7.52,
+     "judge": {
+      "view": "中性",
+      "reason": "方向未明：评分 6.5，量比 1.7，等待量价确认"
+     },
+     "d1": false,
+     "hits": "A1A2B1B2C1C2C3E1E2",
+     "prev_high": 10.77,
+     "ma5": 10.06,
+     "ma10": 9.83
+    }
+   ],
+   "group": "跟踪中"
+  },
+  "600843": {
+   "code": "600843",
+   "name": "上工申贝",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 7.48,
+   "entry_score": 9,
+   "daily": [
+    {
+     "date": "2026-12-29",
+     "open": 7.41,
+     "high": 7.68,
+     "low": 7.17,
+     "close": 7.52,
      "pct": 0.53,
      "chg_pool": 0.53,
      "turnover": 8.52,
-     "score": null
-    },
+     "vol_ratio": 1.05,
+     "score": 8.0,
+     "group": "跟踪中",
+     "judge": {
+      "view": "看多",
+      "reason": "均线多头、评分 8.0，站在 5 日线 7.20 上方"
+     },
+     "d1": false,
+     "hits": "A1A2B1B2B3C1C2C3D2E1E2",
+     "prev_high": 7.69,
+     "ma5": 7.2,
+     "ma10": 6.84
+    }
+   ],
+   "group": "跟踪中"
+  },
+  "002580": {
+   "code": "002580",
+   "name": "圣阳股份",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 15.75,
+   "entry_score": 8.5,
+   "daily": [
     {
-     "code": "002580",
-     "name": "圣阳股份",
-     "tier": "异动观察",
-     "group": "走弱",
-     "price": 14.5,
+     "date": "2026-12-29",
+     "open": 15.6,
+     "high": 15.64,
+     "low": 14.22,
+     "close": 14.5,
      "pct": -7.94,
      "chg_pool": -7.94,
      "turnover": 14.38,
-     "score": null
-    },
-    {
-     "code": "002733",
-     "name": "雄韬股份",
-     "tier": "异动观察",
+     "vol_ratio": 1.27,
+     "score": 6.0,
      "group": "走弱",
-     "price": 13.6,
+     "judge": {
+      "view": "看空",
+      "reason": "入池以来 -7.9% 且今日继续下跌，趋势走坏"
+     },
+     "d1": false,
+     "hits": "A1A2B1B2C1C2E1E2",
+     "prev_high": 20.54,
+     "ma5": 15.32,
+     "ma10": 15.28
+    }
+   ],
+   "group": "走弱"
+  },
+  "002733": {
+   "code": "002733",
+   "name": "雄韬股份",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 15.1,
+   "entry_score": 8.5,
+   "daily": [
+    {
+     "date": "2026-12-29",
+     "open": 14.8,
+     "high": 14.8,
+     "low": 13.59,
+     "close": 13.6,
      "pct": -9.93,
      "chg_pool": -9.93,
      "turnover": 9.92,
-     "score": null
-    },
+     "vol_ratio": 2.16,
+     "score": 5.5,
+     "group": "走弱",
+     "judge": {
+      "view": "看空",
+      "reason": "入池以来 -9.9% 且今日继续下跌，趋势走坏"
+     },
+     "d1": false,
+     "hits": "A1A2B1B2C2E1E2",
+     "prev_high": 16.79,
+     "ma5": 14.21,
+     "ma10": 14.22
+    }
+   ],
+   "group": "走弱"
+  },
+  "000768": {
+   "code": "000768",
+   "name": "中航西飞",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 21.14,
+   "entry_score": 8.5,
+   "daily": [
     {
-     "code": "000768",
-     "name": "中航西飞",
-     "tier": "异动观察",
-     "group": "跟踪中",
-     "price": 20.93,
+     "date": "2026-12-29",
+     "open": 21.1,
+     "high": 21.24,
+     "low": 20.82,
+     "close": 20.93,
      "pct": -0.99,
      "chg_pool": -0.99,
      "turnover": 0.55,
-     "score": null
-    },
-    {
-     "code": "002366",
-     "name": "融发核电",
-     "tier": "异动观察",
+     "vol_ratio": 0.57,
+     "score": 6.0,
      "group": "跟踪中",
-     "price": 5.39,
+     "judge": {
+      "view": "中性",
+      "reason": "方向未明：评分 6.0，量比 0.6，等待量价确认"
+     },
+     "d1": false,
+     "hits": "A1A2B1B2C1C2C3E1",
+     "prev_high": 24.17,
+     "ma5": 20.65,
+     "ma10": 20.34
+    }
+   ],
+   "group": "跟踪中"
+  },
+  "002366": {
+   "code": "002366",
+   "name": "融发核电",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 5.23,
+   "entry_score": 8.5,
+   "daily": [
+    {
+     "date": "2026-12-29",
+     "open": 5.16,
+     "high": 5.39,
+     "low": 5.12,
+     "close": 5.39,
      "pct": 3.06,
      "chg_pool": 3.06,
      "turnover": 4.97,
-     "score": null
-    },
-    {
-     "code": "600058",
-     "name": "五矿发展",
-     "tier": "异动观察",
+     "vol_ratio": 0.86,
+     "score": 7.5,
      "group": "跟踪中",
-     "price": 8.25,
+     "judge": {
+      "view": "看多",
+      "reason": "均线多头、评分 7.5，站在 5 日线 5.25 上方"
+     },
+     "d1": false,
+     "hits": "A1A2B1B2B3C1C2C3E1E2",
+     "prev_high": 5.63,
+     "ma5": 5.25,
+     "ma10": 5.14
+    }
+   ],
+   "group": "跟踪中"
+  },
+  "600058": {
+   "code": "600058",
+   "name": "五矿发展",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 8.4,
+   "entry_score": 8.5,
+   "daily": [
+    {
+     "date": "2026-12-29",
+     "open": 8.36,
+     "high": 8.4,
+     "low": 8.09,
+     "close": 8.25,
      "pct": -1.79,
      "chg_pool": -1.79,
      "turnover": 2.07,
-     "score": null
-    },
-    {
-     "code": "002145",
-     "name": "钛能化学",
-     "tier": "异动观察",
+     "vol_ratio": 1.68,
+     "score": 6.5,
      "group": "跟踪中",
-     "price": 4.18,
+     "judge": {
+      "view": "中性",
+      "reason": "方向未明：评分 6.5，量比 1.7，等待量价确认"
+     },
+     "d1": false,
+     "hits": "A1A2B1B2C1C2C3E1E2",
+     "prev_high": 8.85,
+     "ma5": 8.03,
+     "ma10": 7.87
+    }
+   ],
+   "group": "跟踪中"
+  },
+  "002145": {
+   "code": "002145",
+   "name": "钛能化学",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 4.25,
+   "entry_score": 8.5,
+   "daily": [
+    {
+     "date": "2026-12-29",
+     "open": 4.23,
+     "high": 4.27,
+     "low": 4.15,
+     "close": 4.18,
      "pct": -1.65,
      "chg_pool": -1.65,
      "turnover": 1.31,
-     "score": null
-    },
-    {
-     "code": "603969",
-     "name": "银龙股份",
-     "tier": "异动观察",
+     "vol_ratio": 0.62,
+     "score": 6.0,
      "group": "跟踪中",
-     "price": 6.09,
+     "judge": {
+      "view": "中性",
+      "reason": "5 日线 4.27 与 10 日线 4.16 之间震荡"
+     },
+     "d1": false,
+     "hits": "A1A2B1B2C1C2E1E2",
+     "prev_high": 4.46,
+     "ma5": 4.27,
+     "ma10": 4.16
+    }
+   ],
+   "group": "跟踪中"
+  },
+  "603969": {
+   "code": "603969",
+   "name": "银龙股份",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 5.69,
+   "entry_score": 8.5,
+   "daily": [
+    {
+     "date": "2026-12-29",
+     "open": 5.76,
+     "high": 6.1,
+     "low": 5.7,
+     "close": 6.09,
      "pct": 7.03,
      "chg_pool": 7.03,
      "turnover": 9.08,
-     "score": null
-    },
+     "vol_ratio": 4.91,
+     "score": 9.0,
+     "group": "新突破",
+     "judge": {
+      "view": "看多",
+      "reason": "新突破近40日前高 6.09，量比 4.9，收在日内高位"
+     },
+     "d1": true,
+     "hits": "A1A2B1B2B3C1C2C3D1E1E2",
+     "prev_high": 6.09,
+     "ma5": 5.41,
+     "ma10": 5.28
+    }
+   ],
+   "group": "新突破"
+  },
+  "002617": {
+   "code": "002617",
+   "name": "露笑科技",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 5.28,
+   "entry_score": 8,
+   "daily": [
     {
-     "code": "002617",
-     "name": "露笑科技",
-     "tier": "异动观察",
-     "group": "跟踪中",
-     "price": 5.15,
+     "date": "2026-12-29",
+     "open": 5.28,
+     "high": 5.29,
+     "low": 5.06,
+     "close": 5.15,
      "pct": -2.46,
      "chg_pool": -2.46,
      "turnover": 4.39,
-     "score": null
-    },
+     "vol_ratio": 0.69,
+     "score": 5.5,
+     "group": "走弱",
+     "judge": {
+      "view": "看空",
+      "reason": "收在 10 日线 5.46 下方，短期转弱"
+     },
+     "d1": false,
+     "hits": "A1A2B1B2C2E1E2",
+     "prev_high": 6.05,
+     "ma5": 5.37,
+     "ma10": 5.46
+    }
+   ],
+   "group": "走弱"
+  },
+  "002255": {
+   "code": "002255",
+   "name": "海陆重工",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 7.26,
+   "entry_score": 8,
+   "daily": [
     {
-     "code": "002255",
-     "name": "海陆重工",
-     "tier": "异动观察",
-     "group": "跟踪中",
-     "price": 7.63,
+     "date": "2026-12-29",
+     "open": 7.51,
+     "high": 7.82,
+     "low": 7.46,
+     "close": 7.63,
      "pct": 5.1,
      "chg_pool": 5.1,
      "turnover": 14.34,
-     "score": null
-    },
+     "vol_ratio": 2.26,
+     "score": 8.0,
+     "group": "新突破",
+     "judge": {
+      "view": "看多",
+      "reason": "新突破近40日前高 7.36，量比 2.3"
+     },
+     "d1": true,
+     "hits": "A2B1B2B3C1C2C3D1E1E2",
+     "prev_high": 7.36,
+     "ma5": 7.11,
+     "ma10": 6.97
+    }
+   ],
+   "group": "新突破"
+  },
+  "000738": {
+   "code": "000738",
+   "name": "航发控制",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 15.25,
+   "entry_score": 8,
+   "daily": [
     {
-     "code": "000738",
-     "name": "航发控制",
-     "tier": "异动观察",
-     "group": "跟踪中",
-     "price": 15.28,
+     "date": "2026-12-29",
+     "open": 15.2,
+     "high": 15.36,
+     "low": 14.97,
+     "close": 15.28,
      "pct": 0.2,
      "chg_pool": 0.2,
      "turnover": 0.78,
-     "score": null
-    },
-    {
-     "code": "600765",
-     "name": "中航重机",
-     "tier": "异动观察",
+     "vol_ratio": 0.93,
+     "score": 6.0,
      "group": "跟踪中",
-     "price": 11.28,
+     "judge": {
+      "view": "中性",
+      "reason": "站上 5 日线 15.03 但量能不足（量比 0.9），观望"
+     },
+     "d1": false,
+     "hits": "A1A2B1B2B3C2C3",
+     "prev_high": 19.12,
+     "ma5": 15.03,
+     "ma10": 15.04
+    }
+   ],
+   "group": "跟踪中"
+  },
+  "600765": {
+   "code": "600765",
+   "name": "中航重机",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 11.21,
+   "entry_score": 8,
+   "daily": [
+    {
+     "date": "2026-12-29",
+     "open": 11.21,
+     "high": 11.3,
+     "low": 11.06,
+     "close": 11.28,
      "pct": 0.62,
      "chg_pool": 0.62,
      "turnover": 0.78,
-     "score": null
-    },
-    {
-     "code": "300358",
-     "name": "楚天科技",
-     "tier": "异动观察",
+     "vol_ratio": 1.19,
+     "score": 6.5,
      "group": "跟踪中",
-     "price": 8.27,
+     "judge": {
+      "view": "中性",
+      "reason": "站上 5 日线 11.05 但量能不足（量比 1.2），观望"
+     },
+     "d1": false,
+     "hits": "A1A2B1B2B3C1C2C3",
+     "prev_high": 12.44,
+     "ma5": 11.05,
+     "ma10": 10.96
+    }
+   ],
+   "group": "跟踪中"
+  },
+  "300358": {
+   "code": "300358",
+   "name": "楚天科技",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 8.13,
+   "entry_score": 8,
+   "daily": [
+    {
+     "date": "2026-12-29",
+     "open": 8.16,
+     "high": 8.33,
+     "low": 8.08,
+     "close": 8.27,
      "pct": 1.72,
      "chg_pool": 1.72,
      "turnover": 1.68,
-     "score": null
-    },
-    {
-     "code": "300320",
-     "name": "海达股份",
-     "tier": "异动观察",
+     "vol_ratio": 0.88,
+     "score": 7.0,
      "group": "跟踪中",
-     "price": 10.14,
+     "judge": {
+      "view": "看多",
+      "reason": "均线多头、评分 7.0，站在 5 日线 8.26 上方"
+     },
+     "d1": false,
+     "hits": "A1A2B1B2B3C1C2C3E2",
+     "prev_high": 9.51,
+     "ma5": 8.26,
+     "ma10": 8.25
+    }
+   ],
+   "group": "跟踪中"
+  },
+  "300320": {
+   "code": "300320",
+   "name": "海达股份",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 9.87,
+   "entry_score": 7.5,
+   "daily": [
+    {
+     "date": "2026-12-29",
+     "open": 9.8,
+     "high": 10.34,
+     "low": 9.63,
+     "close": 10.14,
      "pct": 2.74,
      "chg_pool": 2.74,
      "turnover": 7.06,
-     "score": null
-    },
-    {
-     "code": "601678",
-     "name": "滨化股份",
-     "tier": "异动观察",
+     "vol_ratio": 0.49,
+     "score": 6.5,
      "group": "跟踪中",
-     "price": 4.34,
+     "judge": {
+      "view": "中性",
+      "reason": "站上 5 日线 9.91 但量能不足（量比 0.5），观望"
+     },
+     "d1": false,
+     "hits": "A2B1B2B3C1C2C3E1E2",
+     "prev_high": 10.7,
+     "ma5": 9.91,
+     "ma10": 9.19
+    }
+   ],
+   "group": "跟踪中"
+  },
+  "601678": {
+   "code": "601678",
+   "name": "滨化股份",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 4.35,
+   "entry_score": 7.5,
+   "daily": [
+    {
+     "date": "2026-12-29",
+     "open": 4.36,
+     "high": 4.4,
+     "low": 4.27,
+     "close": 4.34,
      "pct": -0.23,
      "chg_pool": -0.23,
      "turnover": 2.98,
-     "score": null
-    },
-    {
-     "code": "300341",
-     "name": "麦克奥迪",
-     "tier": "异动观察",
+     "vol_ratio": 1.72,
+     "score": 7.0,
      "group": "跟踪中",
-     "price": 12.0,
+     "judge": {
+      "view": "中性",
+      "reason": "方向未明：评分 7.0，量比 1.7，等待量价确认"
+     },
+     "d1": false,
+     "hits": "A1A2B1B2B3C2C3E1E2",
+     "prev_high": 4.78,
+     "ma5": 4.23,
+     "ma10": 4.25
+    }
+   ],
+   "group": "跟踪中"
+  },
+  "300341": {
+   "code": "300341",
+   "name": "麦克奥迪",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 11.9,
+   "entry_score": 7.5,
+   "daily": [
+    {
+     "date": "2026-12-29",
+     "open": 11.8,
+     "high": 12.1,
+     "low": 11.6,
+     "close": 12.0,
      "pct": 0.84,
      "chg_pool": 0.84,
      "turnover": 3.52,
-     "score": null
-    },
-    {
-     "code": "002734",
-     "name": "利民股份",
-     "tier": "异动观察",
+     "vol_ratio": 1.35,
+     "score": 7.5,
      "group": "跟踪中",
-     "price": 10.17,
+     "judge": {
+      "view": "看多",
+      "reason": "均线多头、评分 7.5，站在 5 日线 11.68 上方"
+     },
+     "d1": false,
+     "hits": "A1A2B1B2B3C1C2C3E1E2",
+     "prev_high": 13.27,
+     "ma5": 11.68,
+     "ma10": 11.37
+    }
+   ],
+   "group": "跟踪中"
+  },
+  "002734": {
+   "code": "002734",
+   "name": "利民股份",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 10.64,
+   "entry_score": 7.5,
+   "daily": [
+    {
+     "date": "2026-12-29",
+     "open": 10.42,
+     "high": 10.55,
+     "low": 9.93,
+     "close": 10.17,
      "pct": -4.42,
      "chg_pool": -4.42,
      "turnover": 5.59,
-     "score": null
-    },
-    {
-     "code": "000985",
-     "name": "大庆华科",
-     "tier": "异动观察",
+     "vol_ratio": 1.8,
+     "score": 5.5,
      "group": "走弱",
-     "price": 15.6,
+     "judge": {
+      "view": "看空",
+      "reason": "放量下跌（今日 -4.42%，量比 1.8）"
+     },
+     "d1": false,
+     "hits": "A2B1B2C1C2C3E1E2",
+     "prev_high": 11.95,
+     "ma5": 10.09,
+     "ma10": 10.02
+    }
+   ],
+   "group": "走弱"
+  },
+  "000985": {
+   "code": "000985",
+   "name": "大庆华科",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 16.7,
+   "entry_score": 7.5,
+   "daily": [
+    {
+     "date": "2026-12-29",
+     "open": 16.2,
+     "high": 16.3,
+     "low": 15.03,
+     "close": 15.6,
      "pct": -6.59,
      "chg_pool": -6.59,
      "turnover": 12.12,
-     "score": null
-    },
+     "vol_ratio": 1.52,
+     "score": 6.0,
+     "group": "走弱",
+     "judge": {
+      "view": "看空",
+      "reason": "入池以来 -6.6% 且今日继续下跌，趋势走坏"
+     },
+     "d1": false,
+     "hits": "A1A2B1B2C1C2E1E2",
+     "prev_high": 18.55,
+     "ma5": 16.61,
+     "ma10": 15.83
+    }
+   ],
+   "group": "走弱"
+  },
+  "000777": {
+   "code": "000777",
+   "name": "中核科技",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 14.19,
+   "entry_score": 7.5,
+   "daily": [
     {
-     "code": "000777",
-     "name": "中核科技",
-     "tier": "异动观察",
-     "group": "跟踪中",
-     "price": 14.57,
+     "date": "2026-12-29",
+     "open": 14.2,
+     "high": 14.58,
+     "low": 14.15,
+     "close": 14.57,
      "pct": 2.68,
      "chg_pool": 2.68,
      "turnover": 1.64,
-     "score": null
-    },
-    {
-     "code": "603308",
-     "name": "应流股份",
-     "tier": "异动观察",
+     "vol_ratio": 0.82,
+     "score": 7.0,
      "group": "跟踪中",
-     "price": 27.36,
+     "judge": {
+      "view": "看多",
+      "reason": "均线多头、评分 7.0，站在 5 日线 14.27 上方"
+     },
+     "d1": false,
+     "hits": "A1A2B1B2B3C2C3E1E2",
+     "prev_high": 15.53,
+     "ma5": 14.27,
+     "ma10": 14.46
+    }
+   ],
+   "group": "跟踪中"
+  },
+  "603308": {
+   "code": "603308",
+   "name": "应流股份",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 27.65,
+   "entry_score": 7,
+   "daily": [
+    {
+     "date": "2026-12-29",
+     "open": 27.99,
+     "high": 28.36,
+     "low": 27.12,
+     "close": 27.36,
      "pct": -1.05,
      "chg_pool": -1.05,
      "turnover": 2.14,
-     "score": null
-    },
+     "vol_ratio": 1.41,
+     "score": 5.5,
+     "group": "走弱",
+     "judge": {
+      "view": "看空",
+      "reason": "收在 10 日线 27.59 下方，短期转弱"
+     },
+     "d1": false,
+     "hits": "A1A2B1B2C3E1E2",
+     "prev_high": 34.26,
+     "ma5": 27.05,
+     "ma10": 27.59
+    }
+   ],
+   "group": "走弱"
+  },
+  "600468": {
+   "code": "600468",
+   "name": "百利电气",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 5.42,
+   "entry_score": 7,
+   "daily": [
     {
-     "code": "600468",
-     "name": "百利电气",
-     "tier": "异动观察",
-     "group": "跟踪中",
-     "price": 5.52,
+     "date": "2026-12-29",
+     "open": 5.34,
+     "high": 5.53,
+     "low": 5.33,
+     "close": 5.52,
      "pct": 1.85,
      "chg_pool": 1.85,
      "turnover": 2.91,
-     "score": null
-    },
-    {
-     "code": "002258",
-     "name": "利尔化学",
-     "tier": "异动观察",
+     "vol_ratio": 0.63,
+     "score": 6.0,
      "group": "跟踪中",
-     "price": 13.08,
+     "judge": {
+      "view": "中性",
+      "reason": "站上 5 日线 5.49 但量能不足（量比 0.6），观望"
+     },
+     "d1": false,
+     "hits": "A2B1B2B3C2C3E1E2",
+     "prev_high": 6.0,
+     "ma5": 5.49,
+     "ma10": 5.59
+    }
+   ],
+   "group": "跟踪中"
+  },
+  "002258": {
+   "code": "002258",
+   "name": "利尔化学",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 13.23,
+   "entry_score": 7,
+   "daily": [
+    {
+     "date": "2026-12-29",
+     "open": 13.2,
+     "high": 13.27,
+     "low": 12.83,
+     "close": 13.08,
      "pct": -1.13,
      "chg_pool": -1.13,
      "turnover": 1.46,
-     "score": null
-    },
-    {
-     "code": "000546",
-     "name": "金圆股份",
-     "tier": "异动观察",
+     "vol_ratio": 0.81,
+     "score": 5.5,
      "group": "走弱",
-     "price": 3.53,
+     "judge": {
+      "view": "看空",
+      "reason": "收在 10 日线 13.21 下方，短期转弱"
+     },
+     "d1": false,
+     "hits": "A1A2B1B2C1C2E2",
+     "prev_high": 15.75,
+     "ma5": 13.36,
+     "ma10": 13.21
+    }
+   ],
+   "group": "走弱"
+  },
+  "000546": {
+   "code": "000546",
+   "name": "金圆股份",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 3.85,
+   "entry_score": 7,
+   "daily": [
+    {
+     "date": "2026-12-29",
+     "open": 3.9,
+     "high": 3.9,
+     "low": 3.47,
+     "close": 3.53,
      "pct": -8.31,
      "chg_pool": -8.31,
      "turnover": 7.21,
-     "score": null
-    },
+     "vol_ratio": 1.2,
+     "score": 4.5,
+     "group": "走弱",
+     "judge": {
+      "view": "看空",
+      "reason": "入池以来 -8.3% 且今日继续下跌，趋势走坏"
+     },
+     "d1": false,
+     "hits": "A2B1B2C2E1E2",
+     "prev_high": 4.42,
+     "ma5": 3.73,
+     "ma10": 3.88
+    }
+   ],
+   "group": "走弱"
+  },
+  "002380": {
+   "code": "002380",
+   "name": "科远智慧",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 25.72,
+   "entry_score": 7,
+   "daily": [
     {
-     "code": "002380",
-     "name": "科远智慧",
-     "tier": "异动观察",
-     "group": "跟踪中",
-     "price": 26.3,
+     "date": "2026-12-29",
+     "open": 25.6,
+     "high": 26.7,
+     "low": 25.6,
+     "close": 26.3,
      "pct": 2.26,
      "chg_pool": 2.26,
      "turnover": 2.83,
-     "score": null
-    },
-    {
-     "code": "600391",
-     "name": "航发科技",
-     "tier": "异动观察",
+     "vol_ratio": 0.95,
+     "score": 5.5,
      "group": "跟踪中",
-     "price": 38.03,
+     "judge": {
+      "view": "中性",
+      "reason": "站上 5 日线 25.89 但量能不足（量比 0.9），观望"
+     },
+     "d1": false,
+     "hits": "A2B1B2B3C2C3E2",
+     "prev_high": 28.76,
+     "ma5": 25.89,
+     "ma10": 25.92
+    }
+   ],
+   "group": "跟踪中"
+  },
+  "600391": {
+   "code": "600391",
+   "name": "航发科技",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 37.9,
+   "entry_score": 6.5,
+   "daily": [
+    {
+     "date": "2026-12-29",
+     "open": 37.77,
+     "high": 38.18,
+     "low": 36.64,
+     "close": 38.03,
      "pct": 0.34,
      "chg_pool": 0.34,
      "turnover": 4.69,
-     "score": null
-    },
-    {
-     "code": "600719",
-     "name": "大连热电",
-     "tier": "异动观察",
+     "vol_ratio": 1.06,
+     "score": 5.5,
      "group": "跟踪中",
-     "price": 6.18,
+     "judge": {
+      "view": "中性",
+      "reason": "站上 5 日线 36.35 但量能不足（量比 1.1），观望"
+     },
+     "d1": false,
+     "hits": "B1B2B3C1C2C3E1E2",
+     "prev_high": 45.51,
+     "ma5": 36.35,
+     "ma10": 35.69
+    }
+   ],
+   "group": "跟踪中"
+  },
+  "600719": {
+   "code": "600719",
+   "name": "大连热电",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 6.42,
+   "entry_score": 6.5,
+   "daily": [
+    {
+     "date": "2026-12-29",
+     "open": 6.34,
+     "high": 6.35,
+     "low": 6.05,
+     "close": 6.18,
      "pct": -3.74,
      "chg_pool": -3.74,
      "turnover": 12.5,
-     "score": null
-    },
+     "vol_ratio": 0.67,
+     "score": 1.0,
+     "group": "走弱",
+     "judge": {
+      "view": "看空",
+      "reason": "收在 10 日线 7.25 下方，短期转弱"
+     },
+     "d1": false,
+     "hits": "C2E2",
+     "prev_high": 8.82,
+     "ma5": 6.62,
+     "ma10": 7.25
+    }
+   ],
+   "group": "走弱"
+  },
+  "300415": {
+   "code": "300415",
+   "name": "伊之密",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 20.06,
+   "entry_score": 6.5,
+   "daily": [
     {
-     "code": "300415",
-     "name": "伊之密",
-     "tier": "异动观察",
-     "group": "跟踪中",
-     "price": 20.3,
+     "date": "2026-12-29",
+     "open": 19.98,
+     "high": 20.65,
+     "low": 19.75,
+     "close": 20.3,
      "pct": 1.2,
      "chg_pool": 1.2,
      "turnover": 2.29,
-     "score": null
-    },
-    {
-     "code": "300217",
-     "name": "东方电热",
-     "tier": "异动观察",
+     "vol_ratio": 0.54,
+     "score": 5.5,
      "group": "跟踪中",
-     "price": 4.06,
+     "judge": {
+      "view": "中性",
+      "reason": "站上 5 日线 20.28 但量能不足（量比 0.5），观望"
+     },
+     "d1": false,
+     "hits": "B1B2B3C1C2C3E1E2",
+     "prev_high": 21.52,
+     "ma5": 20.28,
+     "ma10": 19.92
+    }
+   ],
+   "group": "跟踪中"
+  },
+  "300217": {
+   "code": "300217",
+   "name": "东方电热",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 3.93,
+   "entry_score": 6.5,
+   "daily": [
+    {
+     "date": "2026-12-29",
+     "open": 3.96,
+     "high": 4.07,
+     "low": 3.87,
+     "close": 4.06,
      "pct": 3.31,
      "chg_pool": 3.31,
      "turnover": 4.68,
-     "score": null
-    },
-    {
-     "code": "601177",
-     "name": "杭齿前进",
-     "tier": "异动观察",
+     "vol_ratio": 0.77,
+     "score": 6.0,
      "group": "跟踪中",
-     "price": 14.03,
+     "judge": {
+      "view": "中性",
+      "reason": "站上 5 日线 4.01 但量能不足（量比 0.8），观望"
+     },
+     "d1": false,
+     "hits": "A2B1B2B3C2C3E1E2",
+     "prev_high": 4.6,
+     "ma5": 4.01,
+     "ma10": 4.09
+    }
+   ],
+   "group": "跟踪中"
+  },
+  "601177": {
+   "code": "601177",
+   "name": "杭齿前进",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 13.67,
+   "entry_score": 6.5,
+   "daily": [
+    {
+     "date": "2026-12-29",
+     "open": 13.67,
+     "high": 14.39,
+     "low": 13.55,
+     "close": 14.03,
      "pct": 2.63,
      "chg_pool": 2.63,
      "turnover": 3.54,
-     "score": null
-    },
-    {
-     "code": "300407",
-     "name": "凯发电气",
-     "tier": "异动观察",
+     "vol_ratio": 0.87,
+     "score": 6.5,
      "group": "跟踪中",
-     "price": 11.0,
+     "judge": {
+      "view": "中性",
+      "reason": "站上 5 日线 13.89 但量能不足（量比 0.9），观望"
+     },
+     "d1": false,
+     "hits": "A2B1B2B3C1C2C3E1E2",
+     "prev_high": 15.02,
+     "ma5": 13.89,
+     "ma10": 13.85
+    }
+   ],
+   "group": "跟踪中"
+  },
+  "300407": {
+   "code": "300407",
+   "name": "凯发电气",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 10.88,
+   "entry_score": 6.5,
+   "daily": [
+    {
+     "date": "2026-12-29",
+     "open": 10.73,
+     "high": 11.08,
+     "low": 10.73,
+     "close": 11.0,
      "pct": 1.1,
      "chg_pool": 1.1,
      "turnover": 1.49,
-     "score": null
-    },
-    {
-     "code": "002584",
-     "name": "西陇科学",
-     "tier": "异动观察",
+     "vol_ratio": 0.64,
+     "score": 6.0,
      "group": "跟踪中",
-     "price": 8.42,
+     "judge": {
+      "view": "中性",
+      "reason": "方向未明：评分 6.0，量比 0.6，等待量价确认"
+     },
+     "d1": false,
+     "hits": "A2B1B2B3C2C3E1E2",
+     "prev_high": 11.88,
+     "ma5": 11.13,
+     "ma10": 11.27
+    }
+   ],
+   "group": "跟踪中"
+  },
+  "002584": {
+   "code": "002584",
+   "name": "西陇科学",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 8.53,
+   "entry_score": 6,
+   "daily": [
+    {
+     "date": "2026-12-29",
+     "open": 8.41,
+     "high": 8.44,
+     "low": 8.13,
+     "close": 8.42,
      "pct": -1.29,
      "chg_pool": -1.29,
      "turnover": 16.2,
-     "score": null
-    },
+     "vol_ratio": 0.8,
+     "score": 4.5,
+     "group": "走弱",
+     "judge": {
+      "view": "中性",
+      "reason": "5 日线 8.49 与 10 日线 8.08 之间震荡"
+     },
+     "d1": false,
+     "hits": "B1B2C1C2C3E1E2",
+     "prev_high": 9.98,
+     "ma5": 8.49,
+     "ma10": 8.08
+    }
+   ],
+   "group": "走弱"
+  },
+  "600714": {
+   "code": "600714",
+   "name": "金瑞矿业",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 12.93,
+   "entry_score": 6,
+   "daily": [
     {
-     "code": "600714",
-     "name": "金瑞矿业",
-     "tier": "异动观察",
-     "group": "跟踪中",
-     "price": 12.93,
+     "date": "2026-12-29",
+     "open": 13.02,
+     "high": 13.24,
+     "low": 12.61,
+     "close": 12.93,
      "pct": 0.0,
      "chg_pool": 0.0,
      "turnover": 7.47,
-     "score": null
-    },
-    {
-     "code": "600986",
-     "name": "浙文互联",
-     "tier": "异动观察",
+     "vol_ratio": 1.46,
+     "score": 5.0,
      "group": "跟踪中",
-     "price": 5.75,
+     "judge": {
+      "view": "中性",
+      "reason": "方向未明：评分 5.0，量比 1.5，等待量价确认"
+     },
+     "d1": false,
+     "hits": "B1B2B3C2C3E1E2",
+     "prev_high": 14.84,
+     "ma5": 12.48,
+     "ma10": 12.48
+    }
+   ],
+   "group": "跟踪中"
+  },
+  "600986": {
+   "code": "600986",
+   "name": "浙文互联",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 5.71,
+   "entry_score": 6,
+   "daily": [
+    {
+     "date": "2026-12-29",
+     "open": 5.71,
+     "high": 5.84,
+     "low": 5.67,
+     "close": 5.75,
      "pct": 0.7,
      "chg_pool": 0.7,
      "turnover": 2.39,
-     "score": null
-    },
+     "vol_ratio": 0.73,
+     "score": 4.5,
+     "group": "走弱",
+     "judge": {
+      "view": "看空",
+      "reason": "跌破横盘窗口低点 5.84，起爆结构失效"
+     },
+     "d1": false,
+     "hits": "A1A2B1B2E2",
+     "prev_high": 8.02,
+     "ma5": 5.93,
+     "ma10": 6.08
+    }
+   ],
+   "group": "走弱"
+  },
+  "002012": {
+   "code": "002012",
+   "name": "凯恩股份",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 5.89,
+   "entry_score": 6,
+   "daily": [
     {
-     "code": "002012",
-     "name": "凯恩股份",
-     "tier": "异动观察",
-     "group": "跟踪中",
-     "price": 5.76,
+     "date": "2026-12-29",
+     "open": 5.55,
+     "high": 5.84,
+     "low": 5.5,
+     "close": 5.76,
      "pct": -2.21,
      "chg_pool": -2.21,
      "turnover": 4.39,
-     "score": null
-    },
+     "vol_ratio": 1.82,
+     "score": 4.0,
+     "group": "走弱",
+     "judge": {
+      "view": "中性",
+      "reason": "方向未明：评分 4.0，量比 1.8，等待量价确认"
+     },
+     "d1": false,
+     "hits": "B1B2C2C3E1E2",
+     "prev_high": 6.5,
+     "ma5": 5.54,
+     "ma10": 5.55
+    }
+   ],
+   "group": "走弱"
+  },
+  "301696": {
+   "code": "301696",
+   "name": "三瑞智能",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 77.18,
+   "entry_score": 6,
+   "daily": [
     {
-     "code": "301696",
-     "name": "三瑞智能",
-     "tier": "异动观察",
-     "group": "跟踪中",
-     "price": 77.11,
+     "date": "2026-12-29",
+     "open": 77.18,
+     "high": 78.72,
+     "low": 76.0,
+     "close": 77.11,
      "pct": -0.09,
      "chg_pool": -0.09,
      "turnover": 4.53,
-     "score": null
-    },
+     "vol_ratio": 0.64,
+     "score": 5.0,
+     "group": "走弱",
+     "judge": {
+      "view": "看空",
+      "reason": "收在 10 日线 79.19 下方，短期转弱"
+     },
+     "d1": false,
+     "hits": "A2B1B2B3C2E2",
+     "prev_high": 85.98,
+     "ma5": 79.02,
+     "ma10": 79.19
+    }
+   ],
+   "group": "走弱"
+  },
+  "600793": {
+   "code": "600793",
+   "name": "宜宾纸业",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 14.63,
+   "entry_score": 6,
+   "daily": [
     {
-     "code": "600793",
-     "name": "宜宾纸业",
-     "tier": "异动观察",
-     "group": "跟踪中",
-     "price": 14.99,
+     "date": "2026-12-29",
+     "open": 14.46,
+     "high": 15.09,
+     "low": 14.28,
+     "close": 14.99,
      "pct": 2.46,
      "chg_pool": 2.46,
      "turnover": 3.93,
-     "score": null
-    },
-    {
-     "code": "002480",
-     "name": "新筑股份",
-     "tier": "异动观察",
+     "vol_ratio": 0.56,
+     "score": 6.0,
      "group": "跟踪中",
-     "price": 5.56,
+     "judge": {
+      "view": "中性",
+      "reason": "方向未明：评分 6.0，量比 0.6，等待量价确认"
+     },
+     "d1": false,
+     "hits": "A2B1B2B3C2C3E1E2",
+     "prev_high": 16.39,
+     "ma5": 15.13,
+     "ma10": 15.2
+    }
+   ],
+   "group": "跟踪中"
+  },
+  "002480": {
+   "code": "002480",
+   "name": "新筑股份",
+   "tier": "异动观察",
+   "entry_date": "2026-12-28",
+   "entry_price": 5.63,
+   "entry_score": 6,
+   "daily": [
+    {
+     "date": "2026-12-29",
+     "open": 5.6,
+     "high": 5.6,
+     "low": 5.45,
+     "close": 5.56,
      "pct": -1.24,
      "chg_pool": -1.24,
      "turnover": 1.87,
-     "score": null
+     "vol_ratio": 0.91,
+     "score": 4.0,
+     "group": "走弱",
+     "judge": {
+      "view": "中性",
+      "reason": "方向未明：评分 4.0，量比 0.9，等待量价确认"
+     },
+     "d1": false,
+     "hits": "B1B2C2C3E1E2",
+     "prev_high": 5.9,
+     "ma5": 5.47,
+     "ma10": 5.53
     }
-   ]
+   ],
+   "group": "走弱"
   }
- ]
+ },
+ "updated": "2026-12-29 15:06"
 }
