@@ -103,6 +103,11 @@
 
   <!-- ===== 视图：板块 ===== -->
   <section id="view-sector">
+    <div class="card" id="pushCard" style="display:none">
+      <h3>今日推送名单 <span class="muted" id="pushMeta"></span><button class="btn" id="pushToPool" style="font-size:12px;padding:5px 9px">载入为跟踪池</button></h3>
+      <div id="pushBoards" class="muted" style="margin-bottom:6px"></div>
+      <div id="pushOut"></div>
+    </div>
     <div class="card" id="sectorCard">
       <h3>
         <span><span class="segbtn on" data-bt="hy">行业板块</span><span class="segbtn" data-bt="gn">概念板块</span></span>
@@ -179,7 +184,8 @@
       <div id="poolSummary" class="muted" style="margin-bottom:8px"></div>
       <div class="actions" style="margin:0 0 10px">
         <button class="btn primary" id="poolRescore">重新打分</button>
-        <button class="btn" id="poolFromScan">用今日扫描结果重建</button>
+        <button class="btn" id="pushToPool2">载入今日推送名单</button>
+        <button class="btn" id="poolFromScan">用浏览器扫描结果重建</button>
         <button class="btn ghost" id="poolClear">清空</button>
       </div>
       <div id="poolList"></div>
@@ -554,13 +560,45 @@ const SCORE_W = { A1:1,A2:1,A3:1, B1:1,B2:1,B3:1, C1:.5,C2:.5,C3:.5, D1:1.5,D2:.
     poolScores={}; renderPool(); toast('已用扫描结果重建股票池'); });
   $('poolClear').addEventListener('click',()=>{ localStorage.removeItem(POOL_KEY); poolScores={}; renderPool(); toast('已恢复为默认池'); });
 
+  // ---------- 今日推送名单（定时任务写入 data/latest.json） ----------
+  let PUSH=null;
+  async function loadPush(){
+    try{
+      const r=await fetch('https://raw.githubusercontent.com/linmiao073/sector-stock-picker/main/data/latest.json?t='+Date.now(),{cache:'no-store'});
+      if(!r.ok) throw new Error('http '+r.status); const p=await r.json(); if(!p||!p.items||!p.items.length) throw new Error('empty');
+      PUSH=p; renderPush();
+    }catch(e){ $('pushCard').style.display='none'; }
+  }
+  function renderPush(){
+    const p=PUSH; $('pushCard').style.display='block'; const c=p.counts||{};
+    $('pushMeta').textContent=p.slot+' · '+p.time+(c.boardsHit? ' · 板块 '+c.boardsHit+'/'+c.boardsTotal+' · 候选 '+p.items.length:' · 候选 '+p.items.length);
+    $('pushBoards').textContent='入选板块：'+(p.boards||[]).map(b=>b.name+'（'+b.type+' '+(b.ret5>=0?'+':'')+(+b.ret5).toFixed(2)+'% · '+(+b.score).toFixed(0)+'分）').join('、')+(p.boardsNote? '。'+p.boardsNote:'');
+    const order=t=>t==='突破候选'?0:1; const items=p.items.slice().sort((a,b)=>order(a.tier)-order(b.tier)||b.score-a.score);
+    $('pushOut').innerHTML=['突破候选','异动观察'].map(t=>{ const g=items.filter(x=>x.tier===t);
+      return '<h3 style="margin-top:10px">'+t+' <span class="muted">'+g.length+' 只</span></h3>'+(g.length? g.map(x=>`<div class="row" data-code="${x.code}" style="cursor:pointer"><div><div class="name">${x.name} <span class="muted">${x.code}</span> <span class="tag ${t==='突破候选'?'tier-a':'tier-b'}">${t==='异动观察'?'异动观察 · 等 4 号突破':t} ${(+x.score).toFixed(1)}</span></div><div class="meta">${(x.boards||[]).join(' / ')} · 异动日 ${x.anomaly||'—'}${x.note? ' · '+x.note:''}${x.pct!=null? ' · 现价 '+fmtPct(x.pct)+' · 换手 '+x.turnover+'%':''}</div></div></div>`).join('') : '<div class="empty">本档暂无</div>'); }).join('')
+      +(p.note? '<div class="notice">'+p.note+'</div>':'')+'<div class="notice">'+(p.quote||'仅作研究参考，不构成投资建议。')+'</div>';
+    $('pushOut').querySelectorAll('[data-code]').forEach(el=>el.addEventListener('click',()=>{ $('codeInput').value=el.dataset.code; switchView('check'); runCheck(); }));
+  }
+  async function pushToPool(){
+    if(!PUSH){ toast('还没有拿到今日推送名单'); return; }
+    toast('载入中…');
+    let quotes={}; try{ quotes=await getQuotes(PUSH.items.map(x=>txCode(x.code))); }catch(e){}
+    const d=(PUSH.time||'').slice(0,10);
+    setPool({created:d, source:'push', items:PUSH.items.map(x=>({code:x.code,name:x.name,tier:x.tier,score:x.score,price0:(quotes[x.code]&&quotes[x.code].price)||x.price||0}))});
+    poolScores={}; switchView('pool'); renderPool(); toast('已载入「'+PUSH.slot+'」'+PUSH.items.length+' 只，入池价为当前现价');
+  }
+  $('pushToPool').addEventListener('click',pushToPool); $('pushToPool2').addEventListener('click',pushToPool);
+  loadPush();
+
   // ---------- 视图切换 ----------
   function switchView(v){ currentView=v; document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
     ['sector','check','watch','pool'].forEach(x=>{ $('view-'+x).style.display=x===v?'block':'none'; }); if(v==='pool') renderPool(); }
   document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
   const themeBtn=$('themeBtn'); const syncThemeBtn=()=>{ themeBtn.textContent=document.documentElement.dataset.theme==='light'?'🌙':'☀️'; themeBtn.title=document.documentElement.dataset.theme==='light'?'切换到暗色':'切换到亮色'; };
   themeBtn.addEventListener('click',()=>{ const next=document.documentElement.dataset.theme==='light'?'dark':'light'; document.documentElement.dataset.theme=next; try{localStorage.setItem('ssp_theme',next);}catch(e){} syncThemeBtn(); toast(next==='light'?'已切换为亮色':'已切换为暗色'); }); syncThemeBtn();
-  $('refreshBtn').addEventListener('click',()=>{ sectorCache={}; klineCache={}; boards={hy:[],gn:[]}; scanCache=null; loadSectors(boardType); if(currentView==='watch') renderWatch(); toast('已刷新'); });
+  $('refreshBtn').addEventListener('click',()=>{ sectorCache={}; klineCache={}; boards={hy:[],gn:[]}; scanCache=null; loadSectors(boardType); if(currentView==='watch') renderWatch(); loadPush(); toast('已刷新'); });
+  // 盘中每 30 秒自动刷新行情（仅页面在前台时）
+  setInterval(()=>{ if(document.visibilityState!=='visible') return; if(currentView==='pool') renderPool().catch(()=>{}); else if(currentView==='watch') renderWatch().catch(()=>{}); },30000);
 
   // ---------- 启动 ----------
   loadSectors('hy'); renderWatch();
