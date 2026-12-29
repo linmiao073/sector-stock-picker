@@ -57,6 +57,16 @@ def quotes(codes):
                          low=float(f[34] or 0), pct=float(f[32] or 0), turnover=float(f[38] or 0), stamp=f[30])
     return out
 
+def sina_kline(code):
+    txt = urllib.request.urlopen(urllib.request.Request(
+        'https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_=/CN_MarketDataService.getKLineData?symbol={S}&scale=240&ma=no&datalen=45'.replace('{S}', tx(code)),
+        headers=UA), timeout=10).read().decode('utf-8', 'ignore')
+    m = re.search(r'var _=\((.*)\);', txt, re.S)
+    if not m or m.group(1) == 'null': raise RuntimeError('sina 为空')
+    arr = json.loads(m.group(1))
+    # Sina volume 单位为股，转成“手”与腾讯 f[6] 口径一致
+    return [[x['day'], x['open'], x['high'], x['low'], x['close'], str(float(x['volume']) / 100)] for x in arr]
+
 def kline(code):
     path = '/appstock/app/fqkline/get?param=%s,day,,,45,qfq' % tx(code)
     last = None
@@ -67,7 +77,10 @@ def kline(code):
             return (d.get('qfqday') or d.get('day') or [])
         except Exception as e:  # noqa
             last = e
-    raise RuntimeError('K线获取失败 %s: %s' % (code, last))
+    try:
+        return sina_kline(code)
+    except Exception as e2:  # noqa
+        raise RuntimeError('K线获取失败 %s: %s' % (code, e2))
 
 def levels(item):
     """返回 (前高=近40日最高价(不含当日), 5日均量(手), 最新K线日期)"""
