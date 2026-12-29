@@ -34,6 +34,8 @@
   .btn.primary{background:var(--accent);color:#1a1300;border-color:var(--accent);font-weight:600}
   .btn.ghost{background:transparent}
   .btn:disabled{opacity:.5;cursor:default}
+  .btn,.segbtn,.tabs button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  @media (pointer:coarse){ header .btn{min-height:40px;min-width:44px;padding:8px 14px;font-size:14px} .segbtn{padding:8px 12px} }
   main{padding:14px 14px 24px;max-width:720px;margin:0 auto}
   .tabs{display:flex;gap:6px;margin-bottom:14px;background:var(--card);padding:4px;border-radius:12px;border:1px solid var(--line)}
   .tabs button{flex:1;border:0;background:transparent;color:var(--muted);padding:9px 0;border-radius:9px;font-size:14px;cursor:pointer}
@@ -305,7 +307,8 @@ const SCORE_W = { A1:1,A2:1,A3:1, B1:1,B2:1,B3:1, C1:.5,C2:.5,C3:.5, D1:1.5,D2:.
 (function(){
   const $ = id => document.getElementById(id);
   const LS_KEY = 'ssp_watch_v1';
-  let boards = {hy:[], gn:[]}, boardType = 'hy', currentView = 'sector', sectorCache = {}, klineCache = {}, scanCache = null;
+  let sectorCache = {};
+  let boards = {hy:[], gn:[]}, boardType = 'hy', currentView = 'sector', sectorLoadedAt = {hy:0, gn:0}, currentNode = null, klineCache = {}, scanCache = null;
 
   // ---------- 工具 ----------
   function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2200); }
@@ -387,33 +390,43 @@ const SCORE_W = { A1:1,A2:1,A3:1, B1:1,B2:1,B3:1, C1:.5,C2:.5,C3:.5, D1:1.5,D2:.
     return {count:arr.length, avg, up, ratio:up/arr.length, amt, lead, hot, cold, pts}; }
 
   // ---------- 板块视图 ----------
-  async function loadSectors(type){
+  async function loadSectors(type, force){
     boardType=type; document.querySelectorAll('.segbtn').forEach(b=>b.classList.toggle('on',b.dataset.bt===type));
-    $('sectorList').innerHTML='<div class="status"><span class="loader"></span>加载'+(type==='hy'?'行业':'概念')+'板块数据…</div>';
-    if(boards[type].length){ renderSectors(); return; }
+    const typeName=type==='hy'?'行业':'概念';
+    if(!force && boards[type].length){ renderSectors(); return true; }
+    if(force){ boards[type]=[]; sectorCache={}; }
+    $('sectorList').innerHTML='<div class="status" id="secStatus"><span class="loader"></span>正在'+(force?'刷新':'加载')+typeName+'板块数据… <span id="secProg"></span></div>';
     try{
       const list=await loadBoardList(type); const nodes=Object.keys(list);
       // 概念板块多达 160+，只评估成交额（列表第 9 段）前 60 个，避免请求过多
       let nodeIds=nodes.map(n=>({n, amt:+(list[n].split(',')[8]||0)}));
       if(type==='gn') nodeIds=nodeIds.sort((a,b)=>b.amt-a.amt).slice(0,60);
-      const results=await pool(nodeIds, async({n})=>{ try{ const arr=await getSinaConstituents(n); if(!arr.length) return null; return Object.assign({node:n, name:list[n].split(',')[1], type}, boardStats(arr)); }catch(e){ return null; } }, 6);
+      const results=await pool(nodeIds, async({n})=>{ try{ const arr=await getSinaConstituents(n); if(!arr.length) return null; return Object.assign({node:n, name:list[n].split(',')[1], type}, boardStats(arr)); }catch(e){ return null; } }, 6,
+        (done,total)=>{ const p=$('secProg'); if(p) p.textContent=done+'/'+total; });
       boards[type]=results.filter(Boolean).sort((a,b)=> b.pts-a.pts || (a.hot?1:0)-(b.hot?1:0) || b.ratio-a.ratio || b.avg-a.avg);
-      renderSectors();
-    }catch(e){ $('sectorList').innerHTML='<div class="status err">板块数据加载失败：'+e.message+'<br><button class="btn" style="margin-top:10px" onclick="location.reload()">重试</button></div>'; }
+      if(!boards[type].length) throw new Error('行情接口返回为空，请稍后重试');
+      sectorLoadedAt[type]=Date.now();
+      renderSectors(); return true;
+    }catch(e){ $('sectorList').innerHTML='<div class="status err">板块数据加载失败：'+e.message+'<br><button class="btn" style="margin-top:10px" onclick="location.reload()">重试</button></div>'; return false; }
   }
   function renderSectors(){
     const typeName=boardType==='hy'?'行业':'概念'; const list=boards[boardType];
-    $('sectorTime').textContent=typeName+' '+list.length+' 个 · 更新 '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
+    $('sectorTime').textContent=typeName+' '+list.length+' 个 · 更新 '+new Date(sectorLoadedAt[boardType]||Date.now()).toLocaleTimeString('zh-CN',{hour12:false});
     $('sectorList').innerHTML=list.map((s,i)=>`<div class="row" data-node="${s.node}">
       <div><div class="name">${i+1}. ${s.name} <span class="tag ${s.hot?'no':s.cold?'no':'ok'}">${s.hot?'过热':s.cold?'退潮':'适中'}</span>${s.pts>=3?'<span class="tag ok">板块评分 '+s.pts+'</span>':''}${s.ratio>=0.4?'<span class="tag">涨多跌少</span>':''}</div>
       <div class="meta">${s.count} 只 · 均涨 ${s.avg.toFixed(2)}% · 上涨 ${s.up}/${s.count} · ${fmtAmt(s.amt)} · 领涨 ${s.lead.name} ${s.lead.changepercent>0?'+':''}${s.lead.changepercent}%</div></div>
       <div class="num ${cls(s.avg)}">${s.avg.toFixed(2)}%</div></div>`).join('');
     $('sectorList').querySelectorAll('.row').forEach(el=>el.addEventListener('click',()=>openSector(el.dataset.node)));
   }
-  document.querySelectorAll('.segbtn').forEach(b=>b.addEventListener('click',()=>loadSectors(b.dataset.bt)));
+  document.querySelectorAll('.segbtn').forEach(b=>b.addEventListener('click',()=>{
+    const t=b.dataset.bt, stale=Date.now()-sectorLoadedAt[t]>60000;
+    // 再点一次当前分类 = 强制刷新（1 分钟内不重复请求）
+    if(t===boardType && boards[t].length && stale){ toast('正在刷新'+(t==='hy'?'行业':'概念')+'板块…'); loadSectors(t,true); } else loadSectors(t);
+  }));
 
   async function openSector(node){
     const s=[...boards.hy,...boards.gn].find(x=>x.node===node); if(!s) return;
+    currentNode=node;
     $('sectorDetail').style.display='block'; $('sectorCard').style.display='none'; $('scanCard').style.display='none';
     $('sdName').textContent=s.name; $('sdStrength').textContent='强度计算中…';
     $('sdStocks').innerHTML='<div class="status"><span class="loader"></span>加载成分股…</div>'; window.scrollTo({top:0});
@@ -596,7 +609,17 @@ const SCORE_W = { A1:1,A2:1,A3:1, B1:1,B2:1,B3:1, C1:.5,C2:.5,C3:.5, D1:1.5,D2:.
   document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
   const themeBtn=$('themeBtn'); const syncThemeBtn=()=>{ themeBtn.textContent=document.documentElement.dataset.theme==='light'?'🌙':'☀️'; themeBtn.title=document.documentElement.dataset.theme==='light'?'切换到暗色':'切换到亮色'; };
   themeBtn.addEventListener('click',()=>{ const next=document.documentElement.dataset.theme==='light'?'dark':'light'; document.documentElement.dataset.theme=next; try{localStorage.setItem('ssp_theme',next);}catch(e){} syncThemeBtn(); toast(next==='light'?'已切换为亮色':'已切换为暗色'); }); syncThemeBtn();
-  $('refreshBtn').addEventListener('click',()=>{ sectorCache={}; klineCache={}; boards={hy:[],gn:[]}; scanCache=null; loadSectors(boardType); if(currentView==='watch') renderWatch(); loadPush(); toast('已刷新'); });
+  $('refreshBtn').addEventListener('click', async ()=>{
+    const b=$('refreshBtn'); if(b.disabled) return; b.disabled=true; b.textContent='刷新中…';
+    sectorCache={}; klineCache={}; boards={hy:[],gn:[]}; scanCache=null; $('scanCard').style.display='none';
+    const reopen=$('sectorDetail').style.display==='block'? currentNode : null;
+    const ok=await loadSectors(boardType, true);
+    if(ok && reopen){ if([...boards.hy,...boards.gn].some(x=>x.node===reopen)) openSector(reopen); else { $('sectorDetail').style.display='none'; $('sectorCard').style.display='block'; } }
+    if(currentView==='watch') renderWatch().catch(()=>{}); if(currentView==='pool') renderPool().catch(()=>{});
+    loadPush();
+    b.disabled=false; b.textContent='刷新';
+    toast(ok? '已刷新 '+new Date().toLocaleTimeString('zh-CN',{hour12:false}) : '刷新失败：行情接口暂时无法访问，请稍后重试');
+  });
   // 盘中每 30 秒自动刷新行情（仅页面在前台时）
   setInterval(()=>{ if(document.visibilityState!=='visible') return; if(currentView==='pool') renderPool().catch(()=>{}); else if(currentView==='watch') renderWatch().catch(()=>{}); },30000);
 
