@@ -68,13 +68,14 @@ def sina_kline(code):
     return [[x['day'], x['open'], x['high'], x['low'], x['close'], str(float(x['volume']) / 100)] for x in arr]
 
 def kline(code):
+    """统一返回 [日期, 开, 高, 低, 收, 量(手)]。腾讯原始格式为 [日期, 开, 收, 高, 低, 量]，这里做一次转换。"""
     path = '/appstock/app/fqkline/get?param=%s,day,,,45,qfq' % tx(code)
     last = None
     for h in HOSTS:
         try:
             j = json.loads(get(h + path))
             d = j['data'][tx(code)]
-            return (d.get('qfqday') or d.get('day') or [])
+            return [[r[0], r[1], r[3], r[4], r[2], r[5]] for r in (d.get('qfqday') or d.get('day') or [])]
         except Exception as e:  # noqa
             last = e
     try:
@@ -87,7 +88,7 @@ def levels(item):
     rows = kline(item[0])
     today = datetime.date.today().isoformat()
     if rows and rows[-1][0] >= today: rows = rows[:-1]
-    highs = [float(r[3]) for r in rows[-40:]]
+    highs = [float(r[2]) for r in rows[-40:]]
     vols = [float(r[5]) for r in rows[-5:]]
     return (max(highs) if highs else 0, sum(vols) / len(vols) if vols else 0, rows[-1][0] if rows else '')
 

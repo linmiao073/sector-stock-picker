@@ -127,6 +127,23 @@ def judge(code, q, s, tier, chg, group):
     return '中性', '方向未明：评分 %.1f，量比 %.1f，等待量价确认' % (s['score'], vr)
 
 
+def plan_of(tier, d, boom):
+    """基于当日判断给出关键价位与应对（写入 judge.plan）。boom = 起爆位（突破候选取入池时的 40 日前高；异动观察取首次突破日或当前前高）"""
+    price = d['close']; v = d['judge']['view']; m10 = d['ma10']
+    stop = round(boom * 0.97, 2)
+    levels = '关键价位：起爆位 %.2f · 止损参照 %.2f · MA5 %.2f / MA10 %.2f' % (boom, stop, d['ma5'], m10)
+    if v == '看多' and price >= boom:
+        act = ('已站上起爆位：持仓以 %.2f 为止盈/止损参照，收盘跌回起爆位下方按假突破处理；未持仓不追高，'
+               '等回踩 %.2f–%.2f 缩量再考虑，追高需控制仓位（T+1 当日无法卖出）' % (boom, boom * 0.98, boom * 1.04))
+    elif v == '看多':
+        act = '仍在起爆位下方：以站上 %.2f 且量比 ≥ 1.2 为确认信号，未确认前不提前埋伏；跌破 MA10 %.2f 则取消观察' % (boom, m10)
+    elif v == '看空':
+        act = '结构走弱：持仓按止损处理、不补仓；观望者等重新站上 %.2f 并放量再看' % boom
+    else:
+        act = '方向未明：放量站上 %.2f 转多，跌破起爆位 %.2f 或 MA10 %.2f 转空，区间内以观望为主' % (boom, boom, m10)
+    return levels + '。应对：' + act
+
+
 def review_of(view, next_pct):
     """用次日涨跌检验当日判断。返回 (result, text)"""
     if next_pct is None:
@@ -181,7 +198,7 @@ def main():
         return dict(code=code, name=name, tier=tier, price0=price0, entry_score=escore, price=q['price'], open=q['open'], high=q['high'], low=q['low'],
                     pct=round(q['pct'], 2), chg_pool=round(chg, 2), turnover=round(q['turnover'], 2), score=s['score'], group=grp,
                     vol_ratio=s['vol_ratio'], anomaly=s['anomaly'], d1=s['d1'], prev_high=s['prev_high'], ma5=s['ma5'], ma10=s['ma10'],
-                    hits=s['hits'], judge=dict(view=view, reason=reason))
+                    window_low=s['window_low'], hits=s['hits'], judge=dict(view=view, reason=reason))
 
     with cf.ThreadPoolExecutor(3) as ex:
         rows = [r for r in ex.map(one, items) if r]
@@ -195,7 +212,16 @@ def main():
         if r['entry_score']: st['entry_score'] = r['entry_score']
         rec = dict(date=today, open=r['open'], high=r['high'], low=r['low'], close=r['price'], pct=r['pct'], chg_pool=r['chg_pool'],
                    turnover=r['turnover'], vol_ratio=r['vol_ratio'], score=r['score'], group=r['group'], judge=r['judge'],
-                   d1=r['d1'], hits=r['hits'], prev_high=r['prev_high'], ma5=r['ma5'], ma10=r['ma10'])
+                   d1=r['d1'], hits=r['hits'], prev_high=r['prev_high'], ma5=r['ma5'], ma10=r['ma10'], window_low=r['window_low'])
+        # 起爆位：突破候选 = 入池价（突破日收盘，固定）；异动观察 = 首次突破日的前高（之后固定），尚未突破则随当前前高更新
+        if r['tier'] == '突破候选' or r['group'] == '新突破':
+            if not st.get('boom'):
+                st['boom'] = r['price0'] if r['tier'] == '突破候选' else r['prev_high']
+        elif not st.get('boomed'):
+            st['boom'] = r['prev_high']
+        if r['group'] == '新突破':
+            st['boomed'] = True
+        rec['judge']['plan'] = plan_of(r['tier'], rec, st['boom'])
         st['daily'] = [d for d in st['daily'] if d['date'] != today] + [rec]
         st['daily'].sort(key=lambda d: d['date'])
         for i, d in enumerate(st['daily']):
