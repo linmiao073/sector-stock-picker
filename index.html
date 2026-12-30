@@ -757,7 +757,7 @@ const SCORE_W = { A1:1,A2:1,A3:1, B1:1,B2:1,B3:1, C1:.5,C2:.5,C3:.5, D1:1.5,D2:.
       $('vIntro').innerHTML='<div class="empty">验证统计尚未生成。<br>数据采集已开启：每个交易日 15:10 跟踪记录完成后自动更新（对照组、次日收益、MFE/MAE、基准）。</div>'; $('vBadge').className='badge'; }
   }
   const pctv=(v,u)=> v==null? '—' : (v>0?'+':'')+v+(u||'%');
-  const lowMark=n=> (n!=null&&n<(VALID?VALID.minN:30))? ' class="low"':'';
+  const lowMark=n=> (n>0&&n<(VALID?VALID.minN:30))? ' class="low"':'';
   function renderValid(){
     const v=VALID; if(!v) return; const S=v.samples; const cand=v.groups.filter(g=>g.key.startsWith('cand'));
     const tot=cand.reduce((a,g)=>a+g.n,0); const avg1=tot? cand.reduce((a,g)=>a+(g.avg1||0)*g.n,0)/tot : null;
@@ -775,8 +775,8 @@ const SCORE_W = { A1:1,A2:1,A3:1, B1:1,B2:1,B3:1, C1:.5,C2:.5,C3:.5, D1:1.5,D2:.
     const tbl=(head,rows)=>'<div class="tk-wrap"><table class="tk"><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
     const td=(val,n,u)=>'<td'+(lowMark(n))+'>'+(val==null?'—':(typeof val==='number'? pctv(val,u):val))+'</td>';
     const gRow=g=>'<tr><td class="l">'+g.label+'</td><td'+(lowMark(g.n))+'>'+g.n+'</td>'+td(g.avg1,g.n)+td(g.win1==null?null:g.win1,g.n)+td(g.avg3,g.n3)+td(g.ex1,g.n)+'</tr>';
-    const ruleRows=v.rules.map(r=>'<tr><td class="l">'+r.rule+'</td><td'+(lowMark(r.n))+'>'+r.n+'</td>'+td(r.avg1,r.n)+td(r.win1==null?null:r.win1,r.n)+td(r.avg3,r.n3)+td(r.ex1,r.n)+'</tr>').join('')||'<tr><td colspan="6" class="l muted">暂无</td></tr>';
-    const slotRows=v.slots.map(r=>'<tr><td class="l">'+r.slot+'</td><td'+(lowMark(r.n))+'>'+r.n+'</td>'+td(r.avg1,r.n)+td(r.win1==null?null:r.win1,r.n)+td(r.avg3,r.n3)+td(r.ex1,r.n)+'</tr>').join('')||'<tr><td colspan="6" class="l muted">暂无</td></tr>';
+    const ruleRows=v.rules.filter(r=>r.n>0).map(r=>'<tr><td class="l">'+r.rule+'</td><td'+(lowMark(r.n))+'>'+r.n+'</td>'+td(r.avg1,r.n)+td(r.win1==null?null:r.win1,r.n)+td(r.avg3,r.n3)+td(r.ex1,r.n)+'</tr>').join('')||'<tr><td colspan="6" class="l muted">暂无</td></tr>';
+    const slotRows=v.slots.filter(r=>r.n>0).map(r=>'<tr><td class="l">'+r.slot+'</td><td'+(lowMark(r.n))+'>'+r.n+'</td>'+td(r.avg1,r.n)+td(r.win1==null?null:r.win1,r.n)+td(r.avg3,r.n3)+td(r.ex1,r.n)+'</tr>').join('')||'<tr><td colspan="6" class="l muted">暂无</td></tr>';
     const jRows=v.judge.map(j=>{ const n=j.hit+j.miss+j.dev; return '<tr><td class="l"><span class="tag '+(VIEW_CLS[j.view]||'')+'">'+j.view+'</span></td><td>'+j.n+'</td><td'+(lowMark(n))+'>'+n+'</td><td>'+j.hit+'</td><td>'+j.miss+'</td><td>'+j.dev+'</td>'+(lowMark(n))+'><td>'+(n? Math.round(100*j.hit/n)+'%':'—')+'</td>'+td(j.avg_next,n)+'</tr>'; }).join('');
     const m=v.mfe; const mfe='<div class="vsec"><h4>看多单 5 日 最大有利 / 不利偏移（用于校准止盈止损）</h4><span class="muted">从买入次日起 5 个交易日内：最高价相对买入收盘的最大涨幅（MFE）、最低价的最大跌幅（MAE）。</span>'
       +tbl(['已满 5 日样本','MFE 中位数','MAE 中位数','触及 −3% 止损比例','触及 +5% 止盈比例'],[['<td'+(lowMark(m.n5))+'>'+(m.low&&m.n5? m.n5+'（样本少）':m.n5)+'</td>','<td'+(lowMark(m.n5))+'>'+pctv(m.med_mfe)+'</td>','<td'+(lowMark(m.n5))+'>'+pctv(m.med_mae)+'</td>','<td'+(lowMark(m.n5))+'>'+(m.stop3==null?'—':m.stop3+'%')+'</td>','<td'+(lowMark(m.n5))+'>'+(m.tp5==null?'—':m.tp5+'%')+'</td>'].join('')].map(r=>'<tr>'+r+'</tr>').join(''))+'</div>';
