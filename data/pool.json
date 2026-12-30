@@ -138,6 +138,13 @@
      "tier": "异动观察",
      "score": 8.5,
      "price": null
+    },
+    {
+     "date": "2026-12-30",
+     "slot": "尾盘确认",
+     "tier": "异动观察",
+     "score": 8.0,
+     "price": 8.77
     }
    ]
   },
@@ -163,6 +170,13 @@
      "tier": "突破候选",
      "score": 9,
      "price": null
+    },
+    {
+     "date": "2026-12-30",
+     "slot": "尾盘确认",
+     "tier": "异动观察",
+     "score": 8.0,
+     "price": 13.89
     }
    ]
   },
@@ -245,6 +259,13 @@
      "tier": "异动观察",
      "score": 9,
      "price": null
+    },
+    {
+     "date": "2026-12-30",
+     "slot": "尾盘确认",
+     "tier": "异动观察",
+     "score": 7.5,
+     "price": 9.98
     }
    ]
   },
@@ -664,6 +685,13 @@
      "tier": "异动观察",
      "score": 8.0,
      "price": 14.57
+    },
+    {
+     "date": "2026-12-30",
+     "slot": "尾盘确认",
+     "tier": "异动观察",
+     "score": 8.0,
+     "price": 14.63
     }
    ]
   },
@@ -2131,6 +2159,13 @@
      "slot": "早盘确认",
      "tier": "突破候选",
      "score": 8.5,
+     "price": 16.95
+    },
+    {
+     "date": "2026-12-30",
+     "slot": "尾盘确认",
+     "tier": "突破候选",
+     "score": 9.0,
      "price": 16.95
     }
    ]
@@ -3752,6 +3787,13 @@
      "tier": "异动观察",
      "score": 7.5,
      "price": 19.02
+    },
+    {
+     "date": "2026-12-30",
+     "slot": "尾盘确认",
+     "tier": "异动观察",
+     "score": 7.5,
+     "price": 18.69
     }
    ]
   },
@@ -3772,6 +3814,411 @@
      "price": 5.75
     }
    ]
+  },
+  {
+   "code": "601958",
+   "name": "金钼股份",
+   "tier": "突破候选",
+   "score": 9.0,
+   "price0": 18.24,
+   "entry_date": "2026-12-30",
+   "entry_slot": "尾盘确认",
+   "seen": [
+    {
+     "date": "2026-12-30",
+     "slot": "尾盘确认",
+     "tier": "突破候选",
+     "score": 9.0,
+     "price": 18.24
+    }
+   ],
+   "boards": [
+    "社保重仓"
+   ]
+  },
+  {
+   "code": "600026",
+   "name": "中远海能",
+   "tier": "突破候选",
+   "score": 8.0,
+   "price0": 19.03,
+   "entry_date": "2026-12-30",
+   "entry_slot": "尾盘确认",
+   "seen": [
+    {
+     "date": "2026-12-30",
+     "slot": "尾盘确认",
+     "tier": "突破候选",
+     "score": 8.0,
+     "price": 19.03
+    }
+   ],
+   "boards": [
+    "交通运输"
+   ]
+  },
+  {
+   "code": "002040",
+   "name": "南 京 港",
+   "tier": "异动观察",
+   "score": 8.0,
+   "price0": 7.72,
+   "entry_date": "2026-12-30",
+   "entry_slot": "尾盘确认",
+   "seen": [
+    {
+     "date": "2026-12-30",
+     "slot": "尾盘确认",
+     "tier": "异动观察",
+     "score": 8.0,
+     "price": 7.72
+    }
+   ],
+   "boards": [
+    "交通运输"
+   ]
+  },
+  {
+   "code": "600834",
+   "name": "申通地铁",
+   "tier": "异动观察",
+   "score": 7.5,
+   "price0": 7.47,
+   "entry_date": "2026-12-30",
+   "entry_slot": "尾盘确认",
+   "seen": [
+    {
+     "date": "2026-12-30",
+     "slot": "尾盘确认",
+     "tier": "异动观察",
+     "score": 7.5,
+     "price": 7.47
+    }
+   ],
+   "boards": [
+    "交通运输"
+   ]
+  },
+  {
+   "code": "601872",
+   "name": "招商轮船",
+   "tier": "异动观察",
+   "score": 7.0,
+   "price0": 17.13,
+   "entry_date": "2026-12-30",
+   "entry_slot": "尾盘确认",
+   "seen": [
+    {
+     "date": "2026-12-30",
+     "slot": "尾盘确认",
+     "tier": "异动观察",
+     "score": 7.0,
+     "price": 17.13
+    }
+   ],
+   "boards": [
+    "社保重仓",
+    "交通运输"
+   ]
+  },
+  {
+   "code": "600650",
+   "name": "锦江在线",
+   "tier": "异动观察",
+   "score": 6.5,
+   "price0": 9.02,
+   "entry_date": "2026-12-30",
+   "entry_slot": "尾盘确认",
+   "seen": [
+    {
+     "date": "2026-12-30",
+     "slot": "尾盘确认",
+     "tier": "异动观察",
+     "score": 6.5,
+     "price": 9.02
+    }
+   ],
+   "boards": [
+    "交通运输"
+   ]
+  },
+  {
+   "code": "601669",
+   "name": "中国电建",
+   "tier": "异动观察",
+   "score": 5.5,
+   "price0": 4.67,
+   "entry_date": "2026-12-30",
+   "entry_slot": "尾盘确认",
+   "seen": [
+    {
+     "date": "2026-12-30",
+     "slot": "尾盘确认",
+     "tier": "",
+     "score": 5.5,
+     "price": 4.67
+    }
+   ],
+   "boards": [
+    "社保重仓"
+   ],
+   "hits": "A1A2A3C1C2C3D2E2",
+   "control": "below"
+  },
+  {
+   "code": "000402",
+   "name": "金 融 街",
+   "tier": "异动观察",
+   "score": 5.5,
+   "price0": 1.85,
+   "entry_date": "2026-12-30",
+   "entry_slot": "尾盘确认",
+   "seen": [
+    {
+     "date": "2026-12-30",
+     "slot": "尾盘确认",
+     "tier": "",
+     "score": 5.5,
+     "price": 1.85
+    }
+   ],
+   "boards": [
+    "社保重仓"
+   ],
+   "hits": "A3B1B2B3C3E1E2",
+   "control": "below"
+  },
+  {
+   "code": "002152",
+   "name": "广电运通",
+   "tier": "异动观察",
+   "score": 5.5,
+   "price0": 8.92,
+   "entry_date": "2026-12-30",
+   "entry_slot": "尾盘确认",
+   "seen": [
+    {
+     "date": "2026-12-30",
+     "slot": "尾盘确认",
+     "tier": "",
+     "score": 5.5,
+     "price": 8.92
+    }
+   ],
+   "boards": [
+    "社保重仓"
+   ],
+   "hits": "A3B1B2B3C1C3E2",
+   "control": "below"
+  },
+  {
+   "code": "600125",
+   "name": "铁龙物流",
+   "tier": "异动观察",
+   "score": 5.5,
+   "price0": 5.49,
+   "entry_date": "2026-12-30",
+   "entry_slot": "尾盘确认",
+   "seen": [
+    {
+     "date": "2026-12-30",
+     "slot": "尾盘确认",
+     "tier": "",
+     "score": 5.5,
+     "price": 5.49
+    }
+   ],
+   "boards": [
+    "社保重仓",
+    "交通运输"
+   ],
+   "hits": "A1A2A3C2C3D2E1E2",
+   "control": "below"
+  },
+  {
+   "code": "000088",
+   "name": "盐 田 港",
+   "tier": "异动观察",
+   "score": 5.5,
+   "price0": 5.53,
+   "entry_date": "2026-12-30",
+   "entry_slot": "尾盘确认",
+   "seen": [
+    {
+     "date": "2026-12-30",
+     "slot": "尾盘确认",
+     "tier": "",
+     "score": 5.5,
+     "price": 5.53
+    }
+   ],
+   "boards": [
+    "交通运输"
+   ],
+   "hits": "A2A3C1C2C3D1E2",
+   "control": "below"
+  },
+  {
+   "code": "601333",
+   "name": "广深铁路",
+   "tier": "异动观察",
+   "score": 5.5,
+   "price0": 3.3,
+   "entry_date": "2026-12-30",
+   "entry_slot": "尾盘确认",
+   "seen": [
+    {
+     "date": "2026-12-30",
+     "slot": "尾盘确认",
+     "tier": "",
+     "score": 5.5,
+     "price": 3.3
+    }
+   ],
+   "boards": [
+    "交通运输"
+   ],
+   "hits": "A1A2A3C1C2C3D2E2",
+   "control": "below"
+  },
+  {
+   "code": "600017",
+   "name": "日照港",
+   "tier": "异动观察",
+   "score": 5.5,
+   "price0": 2.7,
+   "entry_date": "2026-12-30",
+   "entry_slot": "尾盘确认",
+   "seen": [
+    {
+     "date": "2026-12-30",
+     "slot": "尾盘确认",
+     "tier": "",
+     "score": 5.5,
+     "price": 2.7
+    }
+   ],
+   "boards": [
+    "交通运输"
+   ],
+   "hits": "A1A2A3C1C2C3D2E2",
+   "control": "below"
+  },
+  {
+   "code": "002357",
+   "name": "富临运业",
+   "tier": "异动观察",
+   "score": 5.5,
+   "price0": 10.39,
+   "entry_date": "2026-12-30",
+   "entry_slot": "尾盘确认",
+   "seen": [
+    {
+     "date": "2026-12-30",
+     "slot": "尾盘确认",
+     "tier": "",
+     "score": 5.5,
+     "price": 10.39
+    }
+   ],
+   "boards": [
+    "交通运输"
+   ],
+   "hits": "A3B1B2B3C2C3E2",
+   "control": "below"
+  },
+  {
+   "code": "600787",
+   "name": "中储股份",
+   "tier": "异动观察",
+   "score": 5.0,
+   "price0": 4.49,
+   "entry_date": "2026-12-30",
+   "entry_slot": "尾盘确认",
+   "seen": [
+    {
+     "date": "2026-12-30",
+     "slot": "尾盘确认",
+     "tier": "",
+     "score": 5.0,
+     "price": 4.49
+    }
+   ],
+   "boards": [
+    "整体上市",
+    "交通运输"
+   ],
+   "hits": "A1A2A3C2C3E1E2",
+   "control": "below"
+  },
+  {
+   "code": "000758",
+   "name": "中色股份",
+   "tier": "异动观察",
+   "score": 5.0,
+   "price0": 5.14,
+   "entry_date": "2026-12-30",
+   "entry_slot": "尾盘确认",
+   "seen": [
+    {
+     "date": "2026-12-30",
+     "slot": "尾盘确认",
+     "tier": "",
+     "score": 5.0,
+     "price": 5.14
+    }
+   ],
+   "boards": [
+    "整体上市"
+   ],
+   "hits": "A1A2A3C2C3E1E2",
+   "control": "below"
+  },
+  {
+   "code": "601008",
+   "name": "连云港",
+   "tier": "异动观察",
+   "score": 5.0,
+   "price0": 3.97,
+   "entry_date": "2026-12-30",
+   "entry_slot": "尾盘确认",
+   "seen": [
+    {
+     "date": "2026-12-30",
+     "slot": "尾盘确认",
+     "tier": "",
+     "score": 5.0,
+     "price": 3.97
+    }
+   ],
+   "boards": [
+    "交通运输"
+   ],
+   "hits": "A1A2A3C2C3E1E2",
+   "control": "below"
+  },
+  {
+   "code": "300011",
+   "name": "鼎汉技术",
+   "tier": "异动观察",
+   "score": 5.0,
+   "price0": 4.73,
+   "entry_date": "2026-12-30",
+   "entry_slot": "尾盘确认",
+   "seen": [
+    {
+     "date": "2026-12-30",
+     "slot": "尾盘确认",
+     "tier": "",
+     "score": 5.0,
+     "price": 4.73
+    }
+   ],
+   "boards": [
+    "交通运输"
+   ],
+   "hits": "A1A2A3C2C3E1E2",
+   "control": "below"
   }
  ]
 }

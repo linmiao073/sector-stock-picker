@@ -1,42 +1,42 @@
 {
-  "slot": "早盘确认",
-  "time": "2026-12-30 09:46",
+  "slot": "尾盘确认",
+  "time": "2026-12-30 14:47",
   "source": "新浪财经成分股+日K线（妙想连接器备用口径）",
   "counts": {
     "boardsTotal": 109,
     "boardsHit": 4,
-    "stocks": 248,
-    "scored": 25,
-    "cands": 10
+    "stocks": 297,
+    "scored": 92,
+    "cands": 12
   },
   "boards": [
     {
-      "name": "信息安全",
-      "type": "概念",
-      "ret5": 11.48,
-      "ret20": 15.74,
-      "score": 4
-    },
-    {
       "name": "整体上市",
       "type": "概念",
-      "ret5": 2.61,
-      "ret20": 12.05,
-      "score": 4
-    },
-    {
-      "name": "核电核能",
-      "type": "概念",
-      "ret5": 4.72,
-      "ret20": 8.25,
+      "ret5": 4.55,
+      "ret20": 14.17,
       "score": 4
     },
     {
       "name": "社保重仓",
       "type": "概念",
-      "ret5": 2.65,
-      "ret20": 6.43,
+      "ret5": 2.77,
+      "ret20": 7.11,
       "score": 4
+    },
+    {
+      "name": "白酒概念",
+      "type": "概念",
+      "ret5": -1.75,
+      "ret20": 8.74,
+      "score": 3
+    },
+    {
+      "name": "交通运输",
+      "type": "行业",
+      "ret5": 2.93,
+      "ret20": 6.3,
+      "score": 3
     }
   ],
   "boardsNote": "",
@@ -48,50 +48,90 @@
         "整体上市"
       ],
       "tier": "突破候选",
-      "score": 8.5,
+      "score": 9.0,
       "anomaly": "12-17",
       "pct": 9.99,
-      "turnover": 2.12,
+      "turnover": 3.23,
       "price": 16.95
     },
     {
-      "code": "300188",
-      "name": "国投智能",
+      "code": "601958",
+      "name": "金钼股份",
       "boards": [
-        "信息安全"
+        "社保重仓"
       ],
-      "tier": "异动观察",
-      "score": 8.0,
-      "anomaly": "12-21",
-      "pct": 0.08,
-      "turnover": 1.06,
-      "price": 12.15
+      "tier": "突破候选",
+      "score": 9.0,
+      "anomaly": "12-30",
+      "pct": 5.13,
+      "turnover": 1.69,
+      "price": 18.24
     },
     {
-      "code": "002255",
-      "name": "海陆重工",
+      "code": "600026",
+      "name": "中远海能",
       "boards": [
-        "核电核能"
+        "交通运输"
+      ],
+      "tier": "突破候选",
+      "score": 8.0,
+      "anomaly": "12-30",
+      "pct": 7.82,
+      "turnover": 1.62,
+      "price": 19.03
+    },
+    {
+      "code": "600428",
+      "name": "中远海特",
+      "boards": [
+        "整体上市",
+        "交通运输"
       ],
       "tier": "异动观察",
       "score": 8.0,
       "anomaly": "12-18",
-      "pct": 1.05,
-      "turnover": 5.2,
-      "price": 7.71
+      "pct": 1.98,
+      "turnover": 1.09,
+      "price": 13.89
     },
     {
-      "code": "300229",
-      "name": "拓尔思",
+      "code": "000777",
+      "name": "中核科技",
       "boards": [
-        "信息安全"
+        "整体上市"
       ],
       "tier": "异动观察",
-      "score": 7.5,
-      "anomaly": "12-21",
-      "pct": -3.06,
-      "turnover": 1.43,
-      "price": 13.63
+      "score": 8.0,
+      "anomaly": "12-18",
+      "pct": 0.41,
+      "turnover": 2.36,
+      "price": 14.63
+    },
+    {
+      "code": "002040",
+      "name": "南 京 港",
+      "boards": [
+        "交通运输"
+      ],
+      "tier": "异动观察",
+      "score": 8.0,
+      "anomaly": "12-30",
+      "pct": 4.61,
+      "turnover": 6.34,
+      "price": 7.72
+    },
+    {
+      "code": "000582",
+      "name": "北部湾港",
+      "boards": [
+        "交通运输"
+      ],
+      "tier": "异动观察",
+      "score": 8.0,
+      "anomaly": "12-25",
+      "pct": 0.0,
+      "turnover": 1.22,
+      "price": 8.77
     },
     {
       "code": "600980",
@@ -102,74 +142,62 @@
       "tier": "异动观察",
       "score": 7.5,
       "anomaly": "12-25",
-      "pct": -1.81,
-      "turnover": 1.12,
-      "price": 19.02
+      "pct": -3.51,
+      "turnover": 4.21,
+      "price": 18.69
     },
     {
-      "code": "002366",
-      "name": "融发核电",
+      "code": "002448",
+      "name": "中原内配",
       "boards": [
-        "核电核能"
+        "交通运输"
       ],
       "tier": "异动观察",
       "score": 7.5,
-      "anomaly": "12-22",
-      "pct": -1.48,
-      "turnover": 1.1,
-      "price": 5.31
+      "anomaly": "12-24",
+      "pct": -3.2,
+      "turnover": 5.2,
+      "price": 9.98
     },
     {
-      "code": "300017",
-      "name": "网宿科技",
+      "code": "600834",
+      "name": "申通地铁",
       "boards": [
-        "信息安全"
+        "交通运输"
       ],
       "tier": "异动观察",
-      "score": 7.0,
+      "score": 7.5,
       "anomaly": "12-21",
-      "pct": 0.47,
-      "turnover": 1.13,
-      "price": 19.34
+      "pct": -2.48,
+      "turnover": 1.2,
+      "price": 7.47
     },
     {
-      "code": "300311",
-      "name": "任子行",
+      "code": "601872",
+      "name": "招商轮船",
       "boards": [
-        "信息安全"
+        "社保重仓",
+        "交通运输"
       ],
       "tier": "异动观察",
       "score": 7.0,
+      "anomaly": "12-30",
+      "pct": 7.4,
+      "turnover": 1.6,
+      "price": 17.13
+    },
+    {
+      "code": "600650",
+      "name": "锦江在线",
+      "boards": [
+        "交通运输"
+      ],
+      "tier": "异动观察",
+      "score": 6.5,
       "anomaly": "12-21",
-      "pct": 0.52,
-      "turnover": 6.16,
-      "price": 5.75
-    },
-    {
-      "code": "000881",
-      "name": "中广核技",
-      "boards": [
-        "核电核能"
-      ],
-      "tier": "异动观察",
-      "score": 7.0,
-      "anomaly": "12-17",
-      "pct": 0.76,
-      "turnover": 1.39,
-      "price": 6.66
-    },
-    {
-      "code": "600271",
-      "name": "航天信息",
-      "boards": [
-        "信息安全"
-      ],
-      "tier": "异动观察",
-      "score": 6.0,
-      "anomaly": "12-29",
-      "pct": -1.83,
-      "turnover": 1.63,
-      "price": 7.52
+      "pct": -3.43,
+      "turnover": 1.16,
+      "price": 9.02
     }
   ],
   "note": "板块涨跌幅为成分股等权近似；异动放量按成交量倍数计；换手率为当前盘中值。",
