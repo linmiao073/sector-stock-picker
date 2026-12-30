@@ -1,40 +1,42 @@
 {
- "updated": "2026-12-30 11:42",
+ "updated": "2026-12-30 11:50",
  "minN": 30,
  "days": 1,
  "samples": {
-  "cand": 168,
+  "cand": 46,
   "ctrl": 0,
-  "records": 168,
-  "fwd1": 46,
+  "records": 46,
+  "fwd1": 0,
   "target": 150
  },
  "groups": [
   {
    "key": "cand_a",
    "label": "突破候选",
-   "n": 8,
+   "n": 0,
    "n3": 0,
-   "avg1": 0.08,
-   "win1": 37.5,
+   "avg1": null,
+   "win1": null,
    "avg3": null,
    "win3": null,
-   "bench1": 0.23,
-   "ex1": -0.15,
+   "bench1": null,
+   "hs300": null,
+   "ex1": null,
    "low": true
   },
   {
    "key": "cand_b",
    "label": "异动观察",
-   "n": 38,
+   "n": 0,
    "n3": 0,
-   "avg1": -0.46,
-   "win1": 50.0,
+   "avg1": null,
+   "win1": null,
    "avg3": null,
    "win3": null,
-   "bench1": 0.23,
-   "ex1": -0.69,
-   "low": false
+   "bench1": null,
+   "hs300": null,
+   "ex1": null,
+   "low": true
   },
   {
    "key": "ctrl_hot",
@@ -46,6 +48,7 @@
    "avg3": null,
    "win3": null,
    "bench1": null,
+   "hs300": null,
    "ex1": null,
    "low": true
   },
@@ -59,6 +62,7 @@
    "avg3": null,
    "win3": null,
    "bench1": null,
+   "hs300": null,
    "ex1": null,
    "low": true
   }
@@ -73,6 +77,7 @@
    "avg3": null,
    "win3": null,
    "bench1": null,
+   "hs300": null,
    "ex1": null,
    "low": true
   },
@@ -85,6 +90,7 @@
    "avg3": null,
    "win3": null,
    "bench1": null,
+   "hs300": null,
    "ex1": null,
    "low": true
   },
@@ -97,6 +103,7 @@
    "avg3": null,
    "win3": null,
    "bench1": null,
+   "hs300": null,
    "ex1": null,
    "low": true
   },
@@ -109,6 +116,7 @@
    "avg3": null,
    "win3": null,
    "bench1": null,
+   "hs300": null,
    "ex1": null,
    "low": true
   },
@@ -121,6 +129,7 @@
    "avg3": null,
    "win3": null,
    "bench1": null,
+   "hs300": null,
    "ex1": null,
    "low": true
   },
@@ -133,6 +142,7 @@
    "avg3": null,
    "win3": null,
    "bench1": null,
+   "hs300": null,
    "ex1": null,
    "low": true
   },
@@ -145,6 +155,7 @@
    "avg3": null,
    "win3": null,
    "bench1": null,
+   "hs300": null,
    "ex1": null,
    "low": true
   },
@@ -157,6 +168,7 @@
    "avg3": null,
    "win3": null,
    "bench1": null,
+   "hs300": null,
    "ex1": null,
    "low": true
   },
@@ -169,18 +181,7 @@
    "avg3": null,
    "win3": null,
    "bench1": null,
-   "ex1": null,
-   "low": true
-  },
-  {
-   "rule": "E2",
-   "n": 0,
-   "n3": 0,
-   "avg1": null,
-   "win1": null,
-   "avg3": null,
-   "win3": null,
-   "bench1": null,
+   "hs300": null,
    "ex1": null,
    "low": true
   },
@@ -193,76 +194,30 @@
    "avg3": null,
    "win3": null,
    "bench1": null,
+   "hs300": null,
    "ex1": null,
    "low": true
   }
  ],
  "slots": [
   {
-   "slot": "盘前名单",
-   "n": 0,
-   "n3": 0,
-   "avg1": null,
-   "win1": null,
-   "avg3": null,
-   "win3": null,
-   "bench1": null,
-   "ex1": null,
-   "low": true
-  },
-  {
-   "slot": "早盘确认",
-   "n": 0,
-   "n3": 0,
-   "avg1": null,
-   "win1": null,
-   "avg3": null,
-   "win3": null,
-   "bench1": null,
-   "ex1": null,
-   "low": true
-  },
-  {
-   "slot": "尾盘确认",
-   "n": 0,
-   "n3": 0,
-   "avg1": null,
-   "win1": null,
-   "avg3": null,
-   "win3": null,
-   "bench1": null,
-   "ex1": null,
-   "low": true
-  },
-  {
    "slot": "建池",
-   "n": 45,
+   "n": 0,
    "n3": 0,
-   "avg1": -0.31,
-   "win1": 48.9,
+   "avg1": null,
+   "win1": null,
    "avg3": null,
    "win3": null,
-   "bench1": 0.23,
-   "ex1": -0.54,
-   "low": false
-  },
-  {
-   "slot": "手动添加",
-   "n": 1,
-   "n3": 0,
-   "avg1": -2.71,
-   "win1": 0.0,
-   "avg3": null,
-   "win3": null,
-   "bench1": 0.23,
-   "ex1": -2.94,
+   "bench1": null,
+   "hs300": null,
+   "ex1": null,
    "low": true
   }
  ],
  "judge": [
   {
    "view": "看多",
-   "n": 8,
+   "n": 7,
    "reviewed": 0,
    "hit": 0,
    "miss": 0,
@@ -272,7 +227,7 @@
   },
   {
    "view": "中性",
-   "n": 64,
+   "n": 27,
    "reviewed": 0,
    "hit": 0,
    "miss": 0,
@@ -282,7 +237,7 @@
   },
   {
    "view": "看空",
-   "n": 96,
+   "n": 12,
    "reviewed": 0,
    "hit": 0,
    "miss": 0,
@@ -308,14 +263,15 @@
  },
  "byDay": [
   {
-   "date": "2026-12-30",
-   "n": 168,
-   "avg": -2.76,
-   "up": 26,
-   "down": 142,
-   "hs300": 0.23,
-   "ex": -2.99
+   "date": "2026-12-29",
+   "n": 45,
+   "avg": -0.36,
+   "up": 22,
+   "down": 23,
+   "hs300": null,
+   "zz1000": null,
+   "ex": null
   }
  ],
- "note": "收益以记录日收盘为基准、T+1 起算；超额 = 次日收益 − 次日沪深300 涨跌；样本少于 30 的格子标「样本少」，仅供参考。"
+ "note": "收益以记录日收盘为基准、T+1 起算；超额 = 次日收益 − 次日中证1000 涨跌（池子以中小盘为主）；样本少于 30 的格子标「样本少」，仅供参考。"
 }

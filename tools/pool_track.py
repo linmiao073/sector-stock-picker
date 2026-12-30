@@ -11,9 +11,9 @@
                   daily:[{date,open,high,low,close,pct,turnover,vol_ratio,score,group,
                           judge:{view,reason}, review:{next_pct,result,text} }] } } }
 """
-import json, os, sys, time, datetime as dt, concurrent.futures as cf
+import json, os, re, sys, time, datetime as dt, concurrent.futures as cf
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from intraday_check import DEFAULT_POOL, quotes, kline
+from intraday_check import DEFAULT_POOL, quotes, kline, get
 
 # 12-28 建池时的入池总分（来自建池推送）
 ENTRY_SCORE = {'002530': 10, '600868': 10, '002645': 10, '002559': 10, '000582': 9, '600428': 8, '300092': 8, '600579': 7, '002448': 9, '600843': 9,
@@ -178,6 +178,58 @@ def backfill(st, code, today):
     return len(add)
 
 
+BENCH = {'sh000300': '沪深300', 'sz399006': '创业板指', 'sh000852': '中证1000'}
+
+
+def bench_today():
+    """当日基准涨跌（腾讯实时）：指数代码 → {name, pct}。"""
+    try:
+        txt = get('https://qt.gtimg.cn/q=' + ','.join(BENCH)).decode('gbk', 'ignore')
+        out = {}
+        for line in txt.split('\n'):
+            m = re.search(r'v_(\w+)="(.*)"', line)
+            if not m or m.group(1) not in BENCH:
+                continue
+            f = m.group(2).split('~')
+            out[m.group(1)] = dict(name=BENCH[m.group(1)], pct=round(float(f[32] or 0), 2), close=float(f[3] or 0))
+        return out
+    except Exception:
+        return {}
+
+
+def fwd_metrics(st, code, today, bar=None):
+    """每条记录向后看 5 个交易日（T+1 起）：次日/3日/5日收益、最大有利 MFE / 不利 MAE、D1 突破后 3 日内是否跌回前高（假突破）。
+    含当日 K（15:10 运行时已收盘），随每天运行逐步补齐；不改变已有判断。"""
+    try:
+        rows = [[r[0]] + [float(x) for x in r[1:]] for r in kline(code)]
+    except Exception:
+        return
+    rows = [r for r in rows if r[0] < today]
+    if bar and bar.get('price'):
+        rows.append([today, bar['open'], bar['high'], bar['low'], bar['price'], bar.get('vol', 0)])
+    idx = {r[0]: i for i, r in enumerate(rows)}
+    for d in st['daily']:
+        i = idx.get(d['date'])
+        if i is None:
+            continue
+        f = rows[i + 1:i + 6]
+        if not f:
+            continue
+        c0 = d['close']
+        d['fwd'] = dict(n=len(f), r1=round((f[0][4] / c0 - 1) * 100, 2),
+                        r3=round((f[2][4] / c0 - 1) * 100, 2) if len(f) >= 3 else None,
+                        r5=round((f[4][4] / c0 - 1) * 100, 2) if len(f) >= 5 else None,
+                        mfe=round((max(x[2] for x in f) / c0 - 1) * 100, 2), mae=round((min(x[3] for x in f) / c0 - 1) * 100, 2))
+        if d.get('d1') and d.get('prev_high'):
+            f3 = f[:3]
+            if any(x[3] < d['prev_high'] for x in f3):
+                d['fb'] = True
+            elif len(f3) >= 3:
+                d['fb'] = False
+            else:
+                d.pop('fb', None)
+
+
 def main():
     from pool_store import load_pool, POOL
     pool = DEFAULT_POOL
@@ -210,6 +262,9 @@ def main():
         except Exception as e:  # noqa
             return dict(code=code, name=name, err=str(e))
         chg = (q['price'] / price0 - 1) * 100
+        ctrl = it.get('control') if isinstance(it, dict) else None
+        if ctrl and not tier:
+            tier = '异动观察'
         if tier == '异动观察' and s['d1']:
             grp = '新突破'
         elif chg >= 10:
@@ -219,7 +274,8 @@ def main():
         else:
             grp = '跟踪中'
         view, reason = judge(code, q, s, tier, chg, grp)
-        return dict(code=code, name=name, tier=tier, price0=price0, entry_score=escore, price=q['price'], open=q['open'], high=q['high'], low=q['low'],
+        return dict(code=code, name=name, tier=tier, price0=price0, entry_score=escore, control=ctrl, boards=it.get('boards') if isinstance(it, dict) else None,
+                    slot=(it.get('entry_slot') if isinstance(it, dict) else None), price=q['price'], open=q['open'], high=q['high'], low=q['low'],
                     pct=round(q['pct'], 2), chg_pool=round(chg, 2), turnover=round(q['turnover'], 2), score=s['score'], group=grp,
                     vol_ratio=s['vol_ratio'], anomaly=s['anomaly'], d1=s['d1'], prev_high=s['prev_high'], ma5=s['ma5'], ma10=s['ma10'],
                     window_low=s['window_low'], hits=s['hits'], judge=dict(view=view, reason=reason))
@@ -237,6 +293,9 @@ def main():
         if entry_date and st['entry_date'] != entry_date and not st['daily']:
             st['entry_date'] = entry_date
         st['name'] = r['name']; st['group'] = r['group']; st['tier'] = r['tier']
+        if r.get('control'): st['control'] = r['control']
+        if r.get('boards'): st['boards'] = r['boards']
+        if r.get('slot'): st['entry_slot'] = r['slot']
         if r['entry_score']: st['entry_score'] = r['entry_score']
         backfill(st, r['code'], today)
         if r['entry_score']: st['entry_score'] = r['entry_score']
@@ -262,8 +321,13 @@ def main():
                 d['review'] = dict(next_pct=st['daily'][i + 1]['pct'], result=res, text=txt)
             else:
                 d.pop('review', None)
+        fwd_metrics(st, r['code'], today, r)
 
-    # 每日汇总 + 判断复盘统计
+    # 基准（当日实时）
+    hist.setdefault('bench', {})[today] = bench_today()
+
+    # 每日汇总 + 判断复盘统计（对照组不计入池子均值）
+    rows = [r for r in rows if not r.get('control')]
     chgs = [r['chg_pool'] for r in rows]
     avg = round(sum(chgs) / len(chgs), 2) if chgs else 0
     up = sum(1 for c in chgs if c > 0.05); down = sum(1 for c in chgs if c < -0.05)
@@ -285,6 +349,11 @@ def main():
     hist['days'].append(dict(date=today, day=day_n, avg=avg, up=up, down=down, judge_today={v: jd[v]['total'] for v in jd}, review_prev=prev))
     hist['days'].sort(key=lambda d: d['date'])
     hist['updated'] = now.strftime('%Y-%m-%d %H:%M')
+    try:
+        import validate_stats
+        validate_stats.build(hist, '/tmp/validate_test.json' if '--no-save' in sys.argv else os.path.join(HERE, '..', 'data', 'validate.json'))
+    except Exception as e:  # noqa
+        print('validate_stats failed: %s' % e, file=sys.stderr)
     if '--no-save' not in sys.argv:
         try:
             os.makedirs(os.path.dirname(HIST), exist_ok=True)
@@ -294,9 +363,9 @@ def main():
         else:
             import subprocess
             g = lambda *a: subprocess.run(['git', '-c', 'user.name=linmiao073', '-c', 'user.email=linmiao073@users.noreply.github.com', *a], cwd=os.path.dirname(HERE), capture_output=True)
-            g('add', 'data/pool_track.json', 'data/pool.json')
-            if g('status', '--porcelain', 'data/pool_track.json', 'data/pool.json').stdout.strip():
-                g('commit', '-q', '-m', 'track: 股票池跟踪快照'); g('push', '-q', 'origin', 'main')
+            g('add', 'data/pool_track.json', 'data/pool.json', 'data/validate.json')
+            if g('status', '--porcelain', 'data/pool_track.json', 'data/pool.json', 'data/validate.json').stdout.strip():
+                g('commit', '-q', '-m', 'track: 股票池跟踪快照 + 验证统计'); g('push', '-q', 'origin', 'main')
 
     # 手机可读摘要
     lines = ['股票池跟踪 第 %d 天（建池 %s）· 池子 %d 只 · 平均 %+.2f%%（涨 %d 跌 %d）' % (day_n, created[5:], len(rows), avg, up, down)]

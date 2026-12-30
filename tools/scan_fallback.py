@@ -262,6 +262,16 @@ def main():
             if r["tier"]:
                 cands.append(r)
     scored = len(seen)
+    # 对照组（只记录、不推送、不提醒）：① 硬过滤通过但评分 5–6 分落选的（按分数取前 30）；② 被过热规则排除的前 3 个板块里的候选
+    ctrl_below = sorted([r for r in seen.values() if not r["tier"] and 5 <= r["score"] < 6], key=lambda r: -r["score"])[:30]
+    ctrl_hot = []
+    for b in hot[:3]:
+        for s in b["rows"]:
+            r, why = score_stock(s, b["name"])
+            if r and r["tier"]:
+                r["boards"] = [b["name"]]; ctrl_hot.append(r)
+    controls = [("below", ctrl_below), ("hot", ctrl_hot)]
+    print(f"control: below={len(ctrl_below)} hot={len(ctrl_hot)}", file=sys.stderr)
     order = {"突破候选": 0, "异动观察": 1}
     cands.sort(key=lambda r: (order[r["tier"]], -r["score"]))
     print(f"scanned={scanned} scored={scored} cands={len(cands)} ({time.time()-t0:.0f}s)", file=sys.stderr)
@@ -283,7 +293,12 @@ def main():
     try:
         from pool_store import append_pool
         new, dup = append_pool(out["items"], now[:10], slot)
-        print(f"pool: 新增 {new} 只 / 已在池 {dup} 只", file=sys.stderr)
+        msg = f"pool: 新增 {new} 只 / 已在池 {dup} 只"
+        for ck, cl in controls:
+            if cl:
+                cn, cd = append_pool(cl, now[:10], slot, control=ck)
+                msg += f" · 对照-{ck} +{cn}"
+        print(msg, file=sys.stderr)
     except Exception as e:  # noqa
         print(f"pool append failed: {e}", file=sys.stderr)
     # 文本摘要
