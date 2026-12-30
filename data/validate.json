@@ -1,22 +1,22 @@
 {
- "updated": "2026-12-30 11:50",
+ "updated": "2026-12-30 12:29",
  "minN": 30,
  "days": 1,
  "samples": {
-  "cand": 46,
+  "cand": 169,
   "ctrl": 0,
   "records": 46,
-  "fwd1": 0,
+  "fwd1": 47,
   "target": 150
  },
  "groups": [
   {
    "key": "cand_a",
    "label": "突破候选",
-   "n": 0,
+   "n": 8,
    "n3": 0,
-   "avg1": null,
-   "win1": null,
+   "avg1": 0.08,
+   "win1": 37.5,
    "avg3": null,
    "win3": null,
    "bench1": null,
@@ -27,16 +27,16 @@
   {
    "key": "cand_b",
    "label": "异动观察",
-   "n": 0,
+   "n": 39,
    "n3": 0,
-   "avg1": null,
-   "win1": null,
+   "avg1": -0.51,
+   "win1": 48.7,
    "avg3": null,
    "win3": null,
    "bench1": null,
    "hs300": null,
    "ex1": null,
-   "low": true
+   "low": false
   },
   {
    "key": "ctrl_hot",
@@ -201,11 +201,50 @@
  ],
  "slots": [
   {
-   "slot": "建池",
+   "slot": "盘前名单",
    "n": 0,
    "n3": 0,
    "avg1": null,
    "win1": null,
+   "avg3": null,
+   "win3": null,
+   "bench1": null,
+   "hs300": null,
+   "ex1": null,
+   "low": true
+  },
+  {
+   "slot": "尾盘确认",
+   "n": 0,
+   "n3": 0,
+   "avg1": null,
+   "win1": null,
+   "avg3": null,
+   "win3": null,
+   "bench1": null,
+   "hs300": null,
+   "ex1": null,
+   "low": true
+  },
+  {
+   "slot": "建池",
+   "n": 46,
+   "n3": 0,
+   "avg1": -0.36,
+   "win1": 47.8,
+   "avg3": null,
+   "win3": null,
+   "bench1": null,
+   "hs300": null,
+   "ex1": null,
+   "low": false
+  },
+  {
+   "slot": "手动添加",
+   "n": 1,
+   "n3": 0,
+   "avg1": -2.71,
+   "win1": 0.0,
    "avg3": null,
    "win3": null,
    "bench1": null,

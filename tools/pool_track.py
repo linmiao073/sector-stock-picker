@@ -230,6 +230,35 @@ def fwd_metrics(st, code, today, bar=None):
                 d.pop('fb', None)
 
 
+def sync_pool_only():
+    """只把池内新个股同步进记录（按入池日用日 K 补录行情，判断标「—」），不写当日实时行；用于盘中追加历史选股后立即生效。"""
+    from pool_store import load_pool, POOL
+    pool = load_pool() if os.path.exists(POOL) else DEFAULT_POOL
+    items = pool['items']; created = pool.get('created', '2026-12-28'); today = dt.date.today().isoformat()
+    try:
+        hist = json.load(open(HIST, encoding='utf-8'))
+    except Exception:
+        hist = {}
+    if hist.get('created') != created or 'stocks' not in hist:
+        hist = {'created': created, 'days': [], 'stocks': {}}
+    added = 0
+    for it in items:
+        code = str(it['code']); escore = it.get('score', 0)
+        st = hist['stocks'].setdefault(code, dict(code=code, name=it['name'], tier=it.get('tier') or '异动观察', entry_date=it.get('entry_date') or created,
+                                                entry_price=it.get('price0') or 0, entry_score=escore, daily=[]))
+        if not st['daily']:
+            added += 1
+        if it.get('control'): st['control'] = it['control']
+        if it.get('boards'): st['boards'] = it['boards']
+        if it.get('entry_slot'): st['entry_slot'] = it['entry_slot']
+        backfill(st, code, today); fwd_metrics(st, code, today)
+    hist['updated'] = dt.datetime.now().strftime('%Y-%m-%d %H:%M')
+    json.dump(hist, open(HIST, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    import validate_stats
+    validate_stats.build(hist, os.path.join(HERE, '..', 'data', 'validate.json'))
+    print(json.dumps(dict(added=added, total=len(hist['stocks'])), ensure_ascii=False))
+
+
 def main():
     from pool_store import load_pool, POOL
     pool = DEFAULT_POOL
@@ -392,6 +421,8 @@ def main():
 
 if __name__ == '__main__':
     try:
+        if '--sync' in sys.argv:
+            sync_pool_only(); sys.exit(0)
         main()
     except Exception as e:  # noqa
         print(json.dumps(dict(error=str(e)), ensure_ascii=False)); sys.exit(1)
