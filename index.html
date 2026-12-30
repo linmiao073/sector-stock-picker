@@ -259,7 +259,8 @@
         <h3><span>一周记录 <span class="muted" id="trackMeta"></span></span><button class="btn" id="trackRefresh" style="font-size:12px;padding:5px 9px">刷新</button></h3>
         <div id="trackSummary" style="font-size:13px;line-height:1.7"></div>
         <div id="trackJudge" class="muted" style="margin:4px 0 8px;line-height:1.7"></div>
-        <div class="actions" style="margin:0 0 8px;gap:6px;flex-wrap:wrap">入池日 <select id="trackFilter" style="font-size:12px;padding:4px 6px"></select> 档位 <select id="trackTier" style="font-size:12px;padding:4px 6px"><option value="all">全部</option><option value="突破候选">突破候选</option><option value="异动观察">异动观察</option><option value="ctrl">对照组</option></select></div>
+        <div id="trackBoards" style="font-size:13px;line-height:1.6;margin:0 0 10px;padding:8px 10px;border:1px dashed var(--border,#444);border-radius:8px"></div>
+        <div class="actions" style="margin:0 0 8px;gap:6px;flex-wrap:wrap">入池日 <select id="trackFilter" style="font-size:12px;padding:4px 6px"></select> 档位 <select id="trackTier" style="font-size:12px;padding:4px 6px"><option value="all">全部</option><option value="突破候选">突破候选</option><option value="异动观察">异动观察</option><option value="ctrl">对照组</option></select> 板块 <select id="trackBoard" style="font-size:12px;padding:4px 6px;max-width:140px"></select></div>
         <div id="trackList"></div>
         <div class="notice">记录按模式选出的个股：入池时间/入池价、每日开高低收、涨跌幅、换手、量比、评分；每日收盘后给出「分析判断」，并用次日涨跌回填「复盘」（看多：次日≥+1% 命中、≤-1% 失误；看空反之；中性：次日波动<2% 命中）。池内个股只追加不删除；追加进池的个股，入池日到首次记录之间的交易日按日 K 补录行情（判断标「—」，不计入复盘）。点击个股查看逐日记录。仅作研究参考，不构成投资建议。</div>
       </div>
@@ -513,7 +514,7 @@ const SCORE_W = { A1:1,A2:1,A3:1, B1:1,B2:1,B3:1, C1:.5,C2:.5,C3:.5, D1:1.5,D2:.
     try{
       const arr=(await getSinaConstituents(node)).slice(0,30); const quotes=await getQuotes(arr.map(x=>txCode(x.code)));
       $('sdStocks').innerHTML=arr.map(s2=>{ const q=quotes[s2.code]; return `<div class="row" data-code="${s2.code}">
-        <div><div class="name">${s2.name} <span class="muted">${s2.code}</span>${q&&/ST/.test(q.name)?'<span class="tag no">ST</span>':''}</div>
+        <div><div class="name">${s2.name} <span class="muted">${s2.code}</span>${q&&/ST/.test(q.name)?'<span class="tag no">ST</span>':''}${boardTags(knownBoards(s2.code))}</div>
         <div class="meta">成交 ${fmtAmt(s2.amount||0)} · 换手 ${(s2.turnoverratio||0).toFixed(2)}% · 流通 ${q&&q.floatMv? q.floatMv.toFixed(0)+'亿':'—'}</div></div>
         <div class="num ${cls(s2.changepercent)}">${s2.changepercent>0?'+':''}${(+s2.changepercent).toFixed(2)}%<div class="muted">${s2.trade}</div></div></div>`; }).join('');
       $('sdStocks').querySelectorAll('.row').forEach(el=>el.addEventListener('click',()=>{ $('codeInput').value=el.dataset.code; switchView('check'); runCheck(); }));
@@ -566,8 +567,8 @@ const SCORE_W = { A1:1,A2:1,A3:1, B1:1,B2:1,B3:1, C1:.5,C2:.5,C3:.5, D1:1.5,D2:.
   function tierTag(t,info){ const c=t==='突破候选'?'tier-a':t==='异动观察'?'tier-b':'tier-x'; const txt=t==='异动观察'?'异动观察 · 等 4 号突破':t;
     return `<span class="tag ${c}">${txt}</span>` + (info&&info.q? `<span class="tag ${info.q.grade==='高'?'tier-a':info.q.grade==='中'?'ok':'no'}" title="${info.q.detail}">起爆质量 ${info.q.grade}</span>`:''); }
   function renderResult(r, compact){
-    if(r.reasons.length && r.info.blocked) return `<div class="row" style="cursor:default"><div><div class="name">${r.name||r.code} <span class="muted">${r.code}</span></div><div class="meta">剔除：${r.reasons.join('、')}</div></div><div class="tag tier-x">剔除</div></div>`;
-    const i=r.info; const head=`<div class="row" style="cursor:default"><div><div class="name">${r.name} <span class="muted">${r.code}</span> ${tierTag(r.tier,i)}</div>
+    if(r.reasons.length && r.info.blocked) return `<div class="row" style="cursor:default"><div><div class="name">${r.name||r.code} <span class="muted">${r.code}</span>${boardTags(r.boards&&r.boards.length? r.boards:knownBoards(r.code))}</div><div class="meta">剔除：${r.reasons.join('、')}</div></div><div class="tag tier-x">剔除</div></div>`;
+    const i=r.info; const head=`<div class="row" style="cursor:default"><div><div class="name">${r.name} <span class="muted">${r.code}</span> ${tierTag(r.tier,i)}${boardTags(r.boards&&r.boards.length? r.boards:knownBoards(r.code))}</div>
       <div class="meta">5日 ${fmtPct(i.ret5)} · 20日 ${fmtPct(i.ret20)} · 60日 ${fmtPct(i.ret60)} · 换手 ${i.E2||'—'} ${i.anomalyDate? '· 异动日 '+i.anomalyDate:''}</div></div><div class="score">${r.score.toFixed(1)}</div></div>`;
     if(compact) return head;
     const li=id=>{ const ok=r.hits.includes(id); return `<li><span class="k">${id}</span>${ok? (i[id]||'命中') : '<span class="muted">未命中</span>'}</li>`; };
@@ -600,7 +601,7 @@ const SCORE_W = { A1:1,A2:1,A3:1, B1:1,B2:1,B3:1, C1:.5,C2:.5,C3:.5, D1:1.5,D2:.
     const list=getWatch(); $('watchCount').textContent=list.length+' 只';
     if(!list.length){ $('watchList').innerHTML='<div class="empty">暂无自选。输入股票名称或代码添加，或从板块成分股点「+」加入。</div>'; return; }
     try{ const quotes=await getQuotes(list.map(txCode));
-      $('watchList').innerHTML=list.map(c=>{ const q=quotes[c]; return `<div class="row" style="cursor:default"><div><div class="name">${q?q.name:c} <span class="muted">${c}</span></div><div class="meta">换手 ${q? q.turnover+'%':'—'} · 流通 ${q&&q.floatMv? q.floatMv.toFixed(0)+'亿':'—'}</div></div>
+      $('watchList').innerHTML=list.map(c=>{ const q=quotes[c]; return `<div class="row" style="cursor:default"><div><div class="name">${q?q.name:c} <span class="muted">${c}</span>${boardTags(knownBoards(String(c).replace(/\D/g,'')))}</div><div class="meta">换手 ${q? q.turnover+'%':'—'} · 流通 ${q&&q.floatMv? q.floatMv.toFixed(0)+'亿':'—'}</div></div>
         <div style="display:flex;align-items:center;gap:10px"><div class="num ${cls(q?q.pct:0)}">${q? fmtPct(q.pct):''}<div class="muted">${q? q.price:''}</div></div><button class="btn ghost" data-del="${c}">删</button></div></div>`; }).join('');
       $('watchList').querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>setWatch(getWatch().filter(x=>x!==b.dataset.del))));
     }catch(e){ $('watchList').innerHTML='<div class="status err">行情加载失败：'+e.message+'</div>'; }
@@ -653,7 +654,7 @@ const SCORE_W = { A1:1,A2:1,A3:1, B1:1,B2:1,B3:1, C1:.5,C2:.5,C3:.5, D1:1.5,D2:.
       const ts=trk&&trk.stocks&&trk.stocks[x.code]; const tj=ts&&ts.daily&&ts.daily.length? ts.daily[ts.daily.length-1].judge:null;
       const st=c==null?'':c>=5?'<span class="tag tier-a">走强</span>':c<=-5?'<span class="tag tier-x">走弱</span>':'<span class="tag ok">跟踪中</span>';
       return `<div class="row" data-code="${x.code}"><div><div class="name">${x.name} <span class="muted">${x.code}</span> <span class="tag ${x.tier==='突破候选'?'tier-a':'tier-b'}">${x.tier==='异动观察'?'异动观察 · 等 4 号':x.tier} ${x.score}</span>${x.control? '<span class="tag" title="对照组：只记录不推送">对照</span>':''}${tj? '<span class="tag '+(VIEW_CLS[tj.view]||'')+'">判断 '+tj.view+'</span>':''}${now? '<span class="tag">现 '+now.tier+' '+now.score.toFixed(1)+'</span>'+(now.q? '<span class="tag '+(now.q.grade==='高'?'tier-a':now.q.grade==='中'?'ok':'no')+'" title="'+now.q.detail+'">起爆质量 '+now.q.grade+'</span>':''):''}</div>
-      <div class="meta">入池 ${(x.entry_date||p.created).slice(5)} @ ${x.price0} · 现在 ${q? q.price:'—'} · 今日 ${q? fmtPct(q.pct):''} · 换手 ${q? q.turnover+'%':''}${tj&&tj.plan? '<br>我的判断：'+tj.reason+'；'+tj.plan.split('应对：')[1]:''}</div></div>
+      <div class="meta">入池 ${(x.entry_date||p.created).slice(5)} @ ${x.price0} · 现在 ${q? q.price:'—'} · 今日 ${q? fmtPct(q.pct):''} · 换手 ${q? q.turnover+'%':''}${boardTags(x.boards||(trk&&trk.stocks&&trk.stocks[x.code]&&trk.stocks[x.code].boards))}${tj&&tj.plan? '<br>我的判断：'+tj.reason+'；'+tj.plan.split('应对：')[1]:''}</div></div>
       <div class="num ${c==null?'':cls(c)}">${c==null?'—':fmtPct(c)}<div class="muted">入池以来</div></div>${st}</div>`; }).join('');
     $('poolList').querySelectorAll('.row').forEach(el=>el.addEventListener('click',async()=>{ const code=el.dataset.code; await ensureTrack();
       if(TRACK&&TRACK.stocks&&TRACK.stocks[code]){ switchView('track'); openTrack(code); } else { $('codeInput').value=code; switchView('check'); runCheck(); } }));
@@ -709,6 +710,25 @@ const SCORE_W = { A1:1,A2:1,A3:1, B1:1,B2:1,B3:1, C1:.5,C2:.5,C3:.5, D1:1.5,D2:.
     }catch(e){ $('trackList').innerHTML='<div class="status err">一周记录加载失败（'+e.message+'），稍后点「刷新」重试</div>'; $('trackSummary').textContent=''; $('trackJudge').textContent=''; $('trackMeta').textContent=''; }
   }
   function lastRec(st){ return st.daily && st.daily.length? st.daily[st.daily.length-1] : null; }
+  // 已知板块：从股票池 / 一周记录 / 扫描缓存里查个股所属板块
+  function knownBoards(code){ const out=[]; const add=bs=>[].concat(bs||[]).forEach(b=>{ if(b&&!out.includes(b)) out.push(b); });
+    if(POOL){ [].concat(POOL.items,POOL.ctrl||[]).forEach(x=>{ if(x.code===code) add(x.boards); }); }
+    if(TRACK&&TRACK.stocks&&TRACK.stocks[code]) add(TRACK.stocks[code].boards);
+    if(scanCache) scanCache.results.forEach(x=>{ if(x.code===code) add(x.boards); });
+    return out; }
+  // 板块标签：行业排前，最多 3 个
+  function boardTags(bs){ if(!bs||!bs.length) return ''; const l=[].concat(bs).slice(0,3); return ' <span class="muted" style="font-size:11px">'+l.map(b=>'<span class="tag" style="font-size:11px;padding:1px 5px">'+b+'</span>').join('')+'</span>'; }
+  // 今日板块异动：按板块汇总 新突破/看多 个数、今日平均涨幅、入池以来平均
+  function boardMovers(stocks){
+    const agg={};
+    stocks.forEach(st=>{ const r=lastRec(st); if(!r||st.control||!st.boards) return; const bull=r.group==='新突破'||r.judge.view==='看多';
+      [].concat(st.boards).forEach(b=>{ const a=agg[b]=agg[b]||{n:0,bull:0,brk:0,pct:0,chg:0,items:[]}; a.n++; if(bull) a.bull++; if(r.group==='新突破') a.brk++; a.pct+=r.pct; a.chg+=r.chg_pool; if(bull) a.items.push((r.group==='新突破'?'★':'')+st.name+' '+fmtPct(r.pct)); }); });
+    return Object.entries(agg).map(([b,a])=>({b,...a,pct:a.pct/a.n,chg:a.chg/a.n})).filter(a=>(a.brk||a.bull>=2)&&a.n>=3).sort((x,y)=> y.brk-x.brk||y.bull-x.bull||y.pct-x.pct).slice(0,8);
+  }
+  function renderBoardMovers(stocks){
+    const mv=boardMovers(stocks); const el=$('trackBoards'); if(!el) return;
+    el.innerHTML= mv.length? '<b>今日板块异动</b>（★ 新突破 · 按板块内看多只数排序）<div style="margin-top:4px">'+mv.map(a=>`<div style="line-height:1.8"><span class="tag ${a.brk?'tier-a':a.bull>=2?'tier-b':''}">${a.b}</span> <span class="muted">看多 ${a.bull} / ${a.n} 只 · 板块内今日均 ${fmtPct(a.pct)} · 入池以来均 ${fmtPct(a.chg)}</span><br><span class="muted" style="font-size:11px">${a.items.slice(0,4).join('、')}${a.items.length>4? ' 等 '+a.items.length+' 只':''}</span></div>`).join('')+'</div>' : '<b>今日板块异动</b>：暂无板块出现 2 只以上看多或新突破';
+  }
   function statReviews(stocks){ const o={}; stocks.forEach(st=>st.daily.forEach(d=>{ if(d.review&&d.review.result){ const k=d.judge.view; o[k]=o[k]||{命中:0,失误:0,偏差:0}; o[k][d.review.result]++; } })); return o; }
   function renderTrack(){
     const t=TRACK; if(!t) return; const last=t.days[t.days.length-1]; const stocks=Object.values(t.stocks||{});
@@ -718,17 +738,21 @@ const SCORE_W = { A1:1,A2:1,A3:1, B1:1,B2:1,B3:1, C1:.5,C2:.5,C3:.5, D1:1.5,D2:.
     $('trackJudge').innerHTML='今日判断：看多 '+(jt['看多']||0)+' · 中性 '+(jt['中性']||0)+' · 看空 '+(jt['看空']||0)
       +(Object.keys(rp).length? '<br>昨日判断复盘：命中 '+(rp['命中']||0)+' · 失误 '+(rp['失误']||0)+' · 偏差 '+(rp['偏差']||0):'')
       +(Object.keys(all).length? '<br>累计复盘：'+Object.keys(all).map(v=>v+' 命中 '+all[v]['命中']+' / 失误 '+all[v]['失误']+' / 偏差 '+all[v]['偏差']).join('；'):'');
+    renderBoardMovers(stocks);
     const viewOrder={'看多':0,'中性':1,'看空':2,'—':3};
     const dates=[...new Set(stocks.map(s=>s.entry_date))].sort();
     const fs=$('trackFilter'), keepF=fs.value; fs.innerHTML='<option value="all">全部（'+stocks.length+'）</option>'+dates.map(d=>'<option value="'+d+'">'+d.slice(5)+' 入池（'+stocks.filter(s=>s.entry_date===d).length+'）</option>').join(''); fs.value=dates.includes(keepF)? keepF:'all';
     const keepT=$('trackTier').value;
-    const items=stocks.filter(s=>s.entry_date&&lastRec(s)&&(fs.value==='all'||s.entry_date===fs.value)&&(keepT==='all'||(keepT==='ctrl'? !!s.control : (!s.control&&s.tier===keepT)))).sort((a,b)=>{ const ra=lastRec(a), rb=lastRec(b); return viewOrder[ra.judge.view]-viewOrder[rb.judge.view] || rb.chg_pool-ra.chg_pool; });
+    // 板块筛选（按板块内个股数排序）
+    const bc={}; stocks.forEach(s=>[].concat(s.boards||[]).forEach(b=>bc[b]=(bc[b]||0)+1));
+    const bs=$('trackBoard'), keepB=bs.value; bs.innerHTML='<option value="all">全部板块</option>'+Object.entries(bc).sort((a,b)=>b[1]-a[1]).map(([b,n])=>'<option value="'+b+'">'+b+'（'+n+'）</option>').join(''); bs.value=Object.keys(bc).includes(keepB)? keepB:'all';
+    const items=stocks.filter(s=>s.entry_date&&lastRec(s)&&(fs.value==='all'||s.entry_date===fs.value)&&(keepT==='all'||(keepT==='ctrl'? !!s.control : (!s.control&&s.tier===keepT)))&&(keepB==='all'||[].concat(s.boards||[]).includes(keepB))).sort((a,b)=>{ const ra=lastRec(a), rb=lastRec(b); return viewOrder[ra.judge.view]-viewOrder[rb.judge.view] || rb.chg_pool-ra.chg_pool; });
     const skipped=stocks.length-items.length && fs.value==='all'&&keepT==='all'? stocks.filter(s=>!lastRec(s)).length:0;
     if(skipped) $('trackList').innerHTML='<div class="muted" style="font-size:12px;margin-bottom:6px">'+skipped+' 只无行情记录（如北交所/停牌），未列出</div>'; else $('trackList').innerHTML='';
     if(!items.length){ $('trackList').innerHTML+='<div class="empty">该筛选下暂无记录</div>'; return; }
     $('trackList').innerHTML+=items.map(st=>{ const r=lastRec(st); if(!r) return ''; const g=r.group==='新突破'?'tier-a':r.group==='延续强势'?'tier-a':r.group==='走弱'?'tier-x':'ok';
       return `<div class="row" data-code="${st.code}"><div><div class="name">${st.name} <span class="muted">${st.code}</span> <span class="tag ${VIEW_CLS[r.judge.view]||''}">${r.judge.view}</span>${st.control? '<span class="tag">对照</span>':''}${r.group!=='跟踪中'? '<span class="tag '+g+'">'+r.group+'</span>':''}</div>
-      <div class="meta">入池 ${st.entry_date.slice(5)} @ ${st.entry_price}（${st.tier}${st.entry_score? ' '+st.entry_score:''}）· 今日 ${fmtPct(r.pct)} · 换手 ${r.turnover==null?'—':r.turnover+'%'} · 量比 ${r.vol_ratio==null?'—':r.vol_ratio}</div></div>
+      <div class="meta">入池 ${st.entry_date.slice(5)} @ ${st.entry_price}（${st.tier}${st.entry_score? ' '+st.entry_score:''}）· 今日 ${fmtPct(r.pct)} · 换手 ${r.turnover==null?'—':r.turnover+'%'} · 量比 ${r.vol_ratio==null?'—':r.vol_ratio}${boardTags(st.boards)}</div></div>
       <div class="num ${cls(r.chg_pool)}">${fmtPct(r.chg_pool)}<div class="muted">入池以来</div></div></div>`; }).join('');
     $('trackList').querySelectorAll('.row').forEach(el=>el.addEventListener('click',()=>openTrack(el.dataset.code)));
   }
@@ -736,7 +760,7 @@ const SCORE_W = { A1:1,A2:1,A3:1, B1:1,B2:1,B3:1, C1:.5,C2:.5,C3:.5, D1:1.5,D2:.
     const st=TRACK.stocks[code]; if(!st||!st.daily||!st.daily.length) return; trackCode=code;
     $('trackListWrap').style.display='none'; $('trackDetail').style.display='block'; window.scrollTo({top:0});
     const r=lastRec(st); $('tdName').textContent=st.name; $('tdCode').textContent=st.code;
-    $('tdEntry').textContent='入池 '+st.entry_date+' @ '+st.entry_price+' · '+(st.tier==='异动观察'?'异动观察 · 等 4 号突破':st.tier)+(st.entry_score? ' '+st.entry_score:'');
+    $('tdEntry').textContent='入池 '+st.entry_date+' @ '+st.entry_price+' · '+(st.tier==='异动观察'?'异动观察 · 等 4 号突破':st.tier)+(st.entry_score? ' '+st.entry_score:'')+(st.boards&&st.boards.length? ' · '+[].concat(st.boards).join(' / '):'');
     $('tdJudge').innerHTML='<div class="judge-box"><b>'+r.date.slice(5)+' 我的判断：'+r.judge.view+'</b> — '+r.judge.reason+'<br><span style="color:var(--text)">'+(r.judge.plan||'')+'</span><br><span class="muted">现价 '+r.close+' · 今日 '+fmtPct(r.pct)+' · 换手 '+r.turnover+'% · 量比 '+r.vol_ratio+' · 评分 '+r.score+' · 命中 '+((r.d1?'D1 ':'')+(r.hits||'')).trim()+' · 现价较入池 '+fmtPct(r.chg_pool)+'</span></div>';
     $('tdTable').innerHTML='<thead><tr><th>日期</th><th>收盘</th><th>当日</th><th>入池来</th><th>换手%</th><th>量比</th><th>评分</th><th>分组</th><th>判断</th><th>次日复盘</th></tr></thead><tbody>'
       +st.daily.map(d=>{ const rv=d.review; return `<tr><td>${d.date.slice(5)}</td><td>${d.close}</td><td class="${cls(d.pct)}">${fmtPct(d.pct)}</td><td class="${cls(d.chg_pool)}">${fmtPct(d.chg_pool)}</td><td>${d.turnover==null?'—':d.turnover}</td><td>${d.vol_ratio==null?'—':d.vol_ratio}</td><td>${d.score==null?'—':d.score}</td><td class="l">${d.group}</td><td class="l"><span class="tag ${VIEW_CLS[d.judge.view]||''}">${d.judge.view}</span> <span style="color:var(--text2)">${d.judge.reason}</span></td><td class="l">${rv? '<span class="tag '+RES_CLS[rv.result]+'">'+rv.result+'</span> 次日 '+fmtPct(rv.next_pct):'<span class="muted">待次日验证</span>'}</td></tr>`; }).join('')
@@ -746,7 +770,7 @@ const SCORE_W = { A1:1,A2:1,A3:1, B1:1,B2:1,B3:1, C1:.5,C2:.5,C3:.5, D1:1.5,D2:.
   $('backToTrack').addEventListener('click',()=>{ $('trackDetail').style.display='none'; $('trackListWrap').style.display='block'; });
   $('tdCheck').addEventListener('click',()=>{ if(!trackCode) return; $('codeInput').value=trackCode; switchView('check'); runCheck(); });
   $('trackRefresh').addEventListener('click',()=>loadTrack(true));
-  $('trackFilter').addEventListener('change',()=>renderTrack()); $('trackTier').addEventListener('change',()=>renderTrack());
+  $('trackFilter').addEventListener('change',()=>renderTrack()); $('trackTier').addEventListener('change',()=>renderTrack()); $('trackBoard').addEventListener('change',()=>renderTrack());
 
   // ---------- 验证统计（tools/validate_stats.py 每日 15:10 写入 data/validate.json；只读） ----------
   let VALID=null;

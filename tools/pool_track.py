@@ -403,11 +403,29 @@ def main():
     lines = ['股票池跟踪 第 %d 天（建池 %s）· 池子 %d 只 · 平均 %+.2f%%（涨 %d 跌 %d）' % (day_n, created[5:], len(rows), avg, up, down)]
     if prev:
         lines.append('昨日判断复盘：命中 %d · 失误 %d · 偏差 %d' % (prev.get('命中', 0), prev.get('失误', 0), prev.get('偏差', 0)))
-    fmt = lambda r: '- %s %s · 入池 %s%s · 入池以来 %+.2f%% · 今日 %+.2f%% · 换手 %s · 判断%s（%s）' % (r['name'], r['code'], hist['stocks'][r['code']]['entry_date'][5:], '' if r['tier'] == '突破候选' else '·观察', r['chg_pool'], r['pct'], ('%.1f%%' % r['turnover']) if r['turnover'] is not None else '—', r['judge']['view'], r['judge']['reason'])
+    # 板块异动：按板块汇总新突破/看多只数（对照组不计）
+    bag = {}
+    for r in rows:
+        bs = hist['stocks'][r['code']].get('boards') or []
+        bull = r['group'] == '新突破' or r['judge']['view'] == '看多'
+        for b in bs:
+            a = bag.setdefault(b, dict(n=0, bull=0, brk=0, pcts=[], names=[]))
+            a['n'] += 1; a['pcts'].append(r['pct'])
+            if bull: a['bull'] += 1; a['names'].append(('★' if r['group'] == '新突破' else '') + r['name'])
+            if r['group'] == '新突破': a['brk'] += 1
+    mv = sorted([dict(b=b, **a, pct=sum(a['pcts']) / len(a['pcts'])) for b, a in bag.items() if (a['brk'] or a['bull'] >= 2) and a['n'] >= 3], key=lambda a: (-a['brk'], -a['bull'], -a['pct']))[:6]
+    if mv:
+        lines.append('【板块异动】' + '；'.join('%s 看多 %d/%d（今日均 %+.1f%%：%s）' % (a['b'], a['bull'], a['n'], a['pct'], '、'.join(a['names'][:3]) + ('等' if len(a['names']) > 3 else '')) for a in mv))
+    bfmt = lambda r: ('· ' + '/'.join((hist['stocks'][r['code']].get('boards') or [])[:2]) + ' ') if hist['stocks'][r['code']].get('boards') else ''
+    fmt = lambda r: '- %s %s %s· 入池 %s%s · 入池以来 %+.2f%% · 今日 %+.2f%% · 换手 %s · 判断%s（%s）' % (r['name'], r['code'], bfmt(r), hist['stocks'][r['code']]['entry_date'][5:], '' if r['tier'] == '突破候选' else '·观察', r['chg_pool'], r['pct'], ('%.1f%%' % r['turnover']) if r['turnover'] is not None else '—', r['judge']['view'], r['judge']['reason'])
     for g in ('新突破', '延续强势', '走弱'):
         sel = [r for r in rows if r['group'] == g]
         if sel:
-            lines.append('【%s】' % g); lines += [fmt(r) for r in sorted(sel, key=lambda r: -r['chg_pool'])]
+            sel = sorted(sel, key=lambda r: -r['chg_pool'])
+            if g == '走弱' and len(sel) > 15:
+                lines.append('【走弱 %d 只，仅列跌最多 15 只】' % len(sel)); lines += [fmt(r) for r in sel[:15]]
+            else:
+                lines.append('【%s】' % g); lines += [fmt(r) for r in sel]
     vt = lambda r: {'看多': 0, '中性': 1, '看空': 2}[r['judge']['view']]
     bull = sorted([r for r in rows if r['judge']['view'] == '看多'], key=lambda r: -r['chg_pool'])
     if bull:
