@@ -384,6 +384,9 @@ def main():
     except Exception as e:  # noqa
         print('validate_stats failed: %s' % e, file=sys.stderr)
     if '--no-save' not in sys.argv:
+        # 无逐日记录的股票（如北交所取不到行情）不写入，避免网页排序读到空记录
+        for c in [c for c, s in hist['stocks'].items() if not s.get('daily')]:
+            hist['stocks'].pop(c, None)
         try:
             os.makedirs(os.path.dirname(HIST), exist_ok=True)
             json.dump(hist, open(HIST, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

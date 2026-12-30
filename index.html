@@ -722,16 +722,18 @@ const SCORE_W = { A1:1,A2:1,A3:1, B1:1,B2:1,B3:1, C1:.5,C2:.5,C3:.5, D1:1.5,D2:.
     const dates=[...new Set(stocks.map(s=>s.entry_date))].sort();
     const fs=$('trackFilter'), keepF=fs.value; fs.innerHTML='<option value="all">全部（'+stocks.length+'）</option>'+dates.map(d=>'<option value="'+d+'">'+d.slice(5)+' 入池（'+stocks.filter(s=>s.entry_date===d).length+'）</option>').join(''); fs.value=dates.includes(keepF)? keepF:'all';
     const keepT=$('trackTier').value;
-    const items=stocks.filter(s=>(fs.value==='all'||s.entry_date===fs.value)&&(keepT==='all'||(keepT==='ctrl'? !!s.control : (!s.control&&s.tier===keepT)))).sort((a,b)=>{ const ra=lastRec(a), rb=lastRec(b); return viewOrder[ra.judge.view]-viewOrder[rb.judge.view] || rb.chg_pool-ra.chg_pool; });
-    if(!items.length){ $('trackList').innerHTML='<div class="empty">该筛选下暂无记录</div>'; return; }
-    $('trackList').innerHTML=items.map(st=>{ const r=lastRec(st); if(!r) return ''; const g=r.group==='新突破'?'tier-a':r.group==='延续强势'?'tier-a':r.group==='走弱'?'tier-x':'ok';
+    const items=stocks.filter(s=>s.entry_date&&lastRec(s)&&(fs.value==='all'||s.entry_date===fs.value)&&(keepT==='all'||(keepT==='ctrl'? !!s.control : (!s.control&&s.tier===keepT)))).sort((a,b)=>{ const ra=lastRec(a), rb=lastRec(b); return viewOrder[ra.judge.view]-viewOrder[rb.judge.view] || rb.chg_pool-ra.chg_pool; });
+    const skipped=stocks.length-items.length && fs.value==='all'&&keepT==='all'? stocks.filter(s=>!lastRec(s)).length:0;
+    if(skipped) $('trackList').innerHTML='<div class="muted" style="font-size:12px;margin-bottom:6px">'+skipped+' 只无行情记录（如北交所/停牌），未列出</div>'; else $('trackList').innerHTML='';
+    if(!items.length){ $('trackList').innerHTML+='<div class="empty">该筛选下暂无记录</div>'; return; }
+    $('trackList').innerHTML+=items.map(st=>{ const r=lastRec(st); if(!r) return ''; const g=r.group==='新突破'?'tier-a':r.group==='延续强势'?'tier-a':r.group==='走弱'?'tier-x':'ok';
       return `<div class="row" data-code="${st.code}"><div><div class="name">${st.name} <span class="muted">${st.code}</span> <span class="tag ${VIEW_CLS[r.judge.view]||''}">${r.judge.view}</span>${st.control? '<span class="tag">对照</span>':''}${r.group!=='跟踪中'? '<span class="tag '+g+'">'+r.group+'</span>':''}</div>
       <div class="meta">入池 ${st.entry_date.slice(5)} @ ${st.entry_price}（${st.tier}${st.entry_score? ' '+st.entry_score:''}）· 今日 ${fmtPct(r.pct)} · 换手 ${r.turnover==null?'—':r.turnover+'%'} · 量比 ${r.vol_ratio==null?'—':r.vol_ratio}</div></div>
       <div class="num ${cls(r.chg_pool)}">${fmtPct(r.chg_pool)}<div class="muted">入池以来</div></div></div>`; }).join('');
     $('trackList').querySelectorAll('.row').forEach(el=>el.addEventListener('click',()=>openTrack(el.dataset.code)));
   }
   function openTrack(code){
-    const st=TRACK.stocks[code]; if(!st) return; trackCode=code;
+    const st=TRACK.stocks[code]; if(!st||!st.daily||!st.daily.length) return; trackCode=code;
     $('trackListWrap').style.display='none'; $('trackDetail').style.display='block'; window.scrollTo({top:0});
     const r=lastRec(st); $('tdName').textContent=st.name; $('tdCode').textContent=st.code;
     $('tdEntry').textContent='入池 '+st.entry_date+' @ '+st.entry_price+' · '+(st.tier==='异动观察'?'异动观察 · 等 4 号突破':st.tier)+(st.entry_score? ' '+st.entry_score:'');
