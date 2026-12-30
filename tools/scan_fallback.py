@@ -279,6 +279,13 @@ def main():
     }
     path = ROOT + "/tools/.push_tmp.json"
     json.dump(out, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    # 追加到服务器端跟踪池 data/pool.json（只追加不覆盖，供一周记录与网页股票池使用）
+    try:
+        from pool_store import append_pool
+        new, dup = append_pool(out["items"], now[:10], slot)
+        print(f"pool: 新增 {new} 只 / 已在池 {dup} 只", file=sys.stderr)
+    except Exception as e:  # noqa
+        print(f"pool append failed: {e}", file=sys.stderr)
     # 文本摘要
     print(f"\n【{slot} {now}】板块 {len(boards_all)}/{len(sel)} · 个股 {scanned}/{scored} → 候选 {len(cands)}")
     print("入选板块：")

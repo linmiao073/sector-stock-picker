@@ -157,13 +157,37 @@ def review_of(view, next_pct):
     return r, '判断%s，次日 %+.2f%% → %s' % (view, next_pct, r)
 
 
+def backfill(st, code, today):
+    """入池后未记录的交易日（追加进池的个股）用日 K 补录行情，判断标为「—」（当日未做判断，不计入复盘）。"""
+    have = {d['date'] for d in st['daily']}
+    try:
+        rows = [[r[0]] + [float(x) for x in r[1:]] for r in kline(code)]
+    except Exception:
+        return 0
+    add = []
+    for i, r in enumerate(rows):
+        if r[0] < st['entry_date'] or r[0] >= today or r[0] in have:
+            continue
+        pc = rows[i - 1][4] if i and rows[i - 1][4] else r[4]
+        base = [x[5] for x in rows[max(0, i - 5):i]]
+        add.append(dict(date=r[0], open=r[1], high=r[2], low=r[3], close=r[4], pct=round((r[4] / pc - 1) * 100, 2),
+                        chg_pool=round((r[4] / st['entry_price'] - 1) * 100, 2), turnover=None,
+                        vol_ratio=round(r[5] / (sum(base) / len(base)), 2) if base else None, score=None, group='补录',
+                        judge=dict(view='—', reason='补录：入池当日未记录判断', plan=''), backfill=True))
+    st['daily'] += add; st['daily'].sort(key=lambda d: d['date'])
+    return len(add)
+
+
 def main():
+    from pool_store import load_pool, POOL
     pool = DEFAULT_POOL
+    if os.path.exists(POOL):
+        pool = load_pool()
     if '--pool' in sys.argv:
         pool = json.load(open(sys.argv[sys.argv.index('--pool') + 1], encoding='utf-8'))
     items = pool['items']; created = pool.get('created', '2026-12-28')
     now = dt.datetime.now(); today = now.date().isoformat()
-    qs = quotes([i[0] for i in items])
+    qs = quotes([str(i[0] if isinstance(i, list) else i['code']) for i in items])
 
     # 读取历史记录
     try:
@@ -200,15 +224,21 @@ def main():
                     vol_ratio=s['vol_ratio'], anomaly=s['anomaly'], d1=s['d1'], prev_high=s['prev_high'], ma5=s['ma5'], ma10=s['ma10'],
                     window_low=s['window_low'], hits=s['hits'], judge=dict(view=view, reason=reason))
 
-    with cf.ThreadPoolExecutor(3) as ex:
+    with cf.ThreadPoolExecutor(6) as ex:
         rows = [r for r in ex.map(one, items) if r]
     errs = [r for r in rows if r.get('err')]
     rows = [r for r in rows if not r.get('err')]
 
     # 写入每只股票的 daily 记录，并回填复盘
     for r in rows:
-        st = hist['stocks'].setdefault(r['code'], dict(code=r['code'], name=r['name'], tier=r['tier'], entry_date=created, entry_price=r['price0'], entry_score=r['entry_score'], daily=[]))
-        st['name'] = r['name']; st['group'] = r['group']
+        it = next((x for x in items if str(x['code'] if isinstance(x, dict) else x[0]) == r['code']), {})
+        entry_date = it.get('entry_date') if isinstance(it, dict) else None
+        st = hist['stocks'].setdefault(r['code'], dict(code=r['code'], name=r['name'], tier=r['tier'], entry_date=entry_date or created, entry_price=r['price0'], entry_score=r['entry_score'], daily=[]))
+        if entry_date and st['entry_date'] != entry_date and not st['daily']:
+            st['entry_date'] = entry_date
+        st['name'] = r['name']; st['group'] = r['group']; st['tier'] = r['tier']
+        if r['entry_score']: st['entry_score'] = r['entry_score']
+        backfill(st, r['code'], today)
         if r['entry_score']: st['entry_score'] = r['entry_score']
         rec = dict(date=today, open=r['open'], high=r['high'], low=r['low'], close=r['price'], pct=r['pct'], chg_pool=r['chg_pool'],
                    turnover=r['turnover'], vol_ratio=r['vol_ratio'], score=r['score'], group=r['group'], judge=r['judge'],
@@ -225,6 +255,8 @@ def main():
         st['daily'] = [d for d in st['daily'] if d['date'] != today] + [rec]
         st['daily'].sort(key=lambda d: d['date'])
         for i, d in enumerate(st['daily']):
+            if d['judge']['view'] == '—':
+                d.pop('review', None); continue
             if i + 1 < len(st['daily']):
                 res, txt = review_of(d['judge']['view'], st['daily'][i + 1]['pct'])
                 d['review'] = dict(next_pct=st['daily'][i + 1]['pct'], result=res, text=txt)
@@ -239,7 +271,8 @@ def main():
     jd = {v: dict(命中=0, 失误=0, 偏差=0, total=0) for v in ('看多', '中性', '看空')}
     for st in hist['stocks'].values():
         if st['daily'] and st['daily'][-1]['date'] == today:
-            jd[st['daily'][-1]['judge']['view']]['total'] += 1
+            v = st['daily'][-1]['judge']['view']
+            if v in jd: jd[v]['total'] += 1
     # 上一交易日的判断 → 今日验证
     prev = {}
     for st in hist['stocks'].values():
@@ -247,22 +280,29 @@ def main():
         if len(d) >= 2 and d[-1]['date'] == today and d[-2].get('review'):
             res = d[-2]['review']['result']
             if res: prev[res] = prev.get(res, 0) + 1
-            if res: jd[d[-2]['judge']['view']][res] += 1
+            if res and d[-2]['judge']['view'] in jd: jd[d[-2]['judge']['view']][res] += 1
     hist['days'] = [d for d in hist['days'] if d['date'] != today]
     hist['days'].append(dict(date=today, day=day_n, avg=avg, up=up, down=down, judge_today={v: jd[v]['total'] for v in jd}, review_prev=prev))
     hist['days'].sort(key=lambda d: d['date'])
     hist['updated'] = now.strftime('%Y-%m-%d %H:%M')
-    try:
-        os.makedirs(os.path.dirname(HIST), exist_ok=True)
-        json.dump(hist, open(HIST, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    except Exception:
-        pass
+    if '--no-save' not in sys.argv:
+        try:
+            os.makedirs(os.path.dirname(HIST), exist_ok=True)
+            json.dump(hist, open(HIST, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        except Exception:
+            pass
+        else:
+            import subprocess
+            g = lambda *a: subprocess.run(['git', '-c', 'user.name=linmiao073', '-c', 'user.email=linmiao073@users.noreply.github.com', *a], cwd=os.path.dirname(HERE), capture_output=True)
+            g('add', 'data/pool_track.json', 'data/pool.json')
+            if g('status', '--porcelain', 'data/pool_track.json', 'data/pool.json').stdout.strip():
+                g('commit', '-q', '-m', 'track: 股票池跟踪快照'); g('push', '-q', 'origin', 'main')
 
     # 手机可读摘要
-    lines = ['股票池跟踪 第 %d 天（建池 %s）· 平均 %+.2f%%（涨 %d 跌 %d）' % (day_n, created[5:], avg, up, down)]
+    lines = ['股票池跟踪 第 %d 天（建池 %s）· 池子 %d 只 · 平均 %+.2f%%（涨 %d 跌 %d）' % (day_n, created[5:], len(rows), avg, up, down)]
     if prev:
         lines.append('昨日判断复盘：命中 %d · 失误 %d · 偏差 %d' % (prev.get('命中', 0), prev.get('失误', 0), prev.get('偏差', 0)))
-    fmt = lambda r: '- %s %s · 入池以来 %+.2f%% · 今日 %+.2f%% · 换手 %.1f%% · 判断%s（%s）' % (r['name'], r['code'], r['chg_pool'], r['pct'], r['turnover'], r['judge']['view'], r['judge']['reason'])
+    fmt = lambda r: '- %s %s · 入池 %s%s · 入池以来 %+.2f%% · 今日 %+.2f%% · 换手 %s · 判断%s（%s）' % (r['name'], r['code'], hist['stocks'][r['code']]['entry_date'][5:], '' if r['tier'] == '突破候选' else '·观察', r['chg_pool'], r['pct'], ('%.1f%%' % r['turnover']) if r['turnover'] is not None else '—', r['judge']['view'], r['judge']['reason'])
     for g in ('新突破', '延续强势', '走弱'):
         sel = [r for r in rows if r['group'] == g]
         if sel:

@@ -33,8 +33,8 @@ def main(src):
     def git(*args):
         return subprocess.run(['git', *GIT_ID, *args], cwd=ROOT, capture_output=True, text=True)
 
-    git('add', 'data/latest.json')
-    st = git('status', '--porcelain', 'data/latest.json')
+    git('add', 'data/latest.json', 'data/pool.json')
+    st = git('status', '--porcelain', 'data/latest.json', 'data/pool.json')
     if not st.stdout.strip():
         print('内容无变化，无需发布')
         return
