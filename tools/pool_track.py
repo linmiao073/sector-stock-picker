@@ -383,6 +383,12 @@ def main():
         validate_stats.build(hist, '/tmp/validate_test.json' if '--no-save' in sys.argv else os.path.join(HERE, '..', 'data', 'validate.json'))
     except Exception as e:  # noqa
         print('validate_stats failed: %s' % e, file=sys.stderr)
+    themes = None
+    try:
+        import theme_cluster
+        themes = theme_cluster.compute(hist, today, save='--no-save' not in sys.argv)
+    except Exception as e:  # noqa
+        print('theme_cluster failed: %s' % e, file=sys.stderr)
     if '--no-save' not in sys.argv:
         # 无逐日记录的股票（如北交所取不到行情）不写入，避免网页排序读到空记录
         for c in [c for c, s in hist['stocks'].items() if not s.get('daily')]:
@@ -395,8 +401,8 @@ def main():
         else:
             import subprocess
             g = lambda *a: subprocess.run(['git', '-c', 'user.name=linmiao073', '-c', 'user.email=linmiao073@users.noreply.github.com', *a], cwd=os.path.dirname(HERE), capture_output=True)
-            g('add', 'data/pool_track.json', 'data/pool.json', 'data/validate.json')
-            if g('status', '--porcelain', 'data/pool_track.json', 'data/pool.json', 'data/validate.json').stdout.strip():
+            g('add', 'data/pool_track.json', 'data/pool.json', 'data/validate.json', 'data/themes.json')
+            if g('status', '--porcelain', 'data/pool_track.json', 'data/pool.json', 'data/validate.json', 'data/themes.json').stdout.strip():
                 g('commit', '-q', '-m', 'track: 股票池跟踪快照 + 验证统计'); g('push', '-q', 'origin', 'main')
 
     # 手机可读摘要
@@ -414,6 +420,8 @@ def main():
             if bull: a['bull'] += 1; a['names'].append(('★' if r['group'] == '新突破' else '') + r['name'])
             if r['group'] == '新突破': a['brk'] += 1
     mv = sorted([dict(b=b, **a, pct=sum(a['pcts']) / len(a['pcts'])) for b, a in bag.items() if (a['brk'] or a['bull'] >= 2) and a['n'] >= 3], key=lambda a: (-a['brk'], -a['bull'], -a['pct']))[:6]
+    if themes and themes.get('themes'):
+        lines.append('【题材异动（跨板块联动）】' + '；'.join('%s %d只（均 %+.1f%%：%s）' % (t['name'], t['size'], t['avg_pct'], '、'.join(m['name'] for m in t['members'])) for t in themes['themes'][:4]))
     if mv:
         lines.append('【板块异动】' + '；'.join('%s 看多 %d/%d（今日均 %+.1f%%：%s）' % (a['b'], a['bull'], a['n'], a['pct'], '、'.join(a['names'][:3]) + ('等' if len(a['names']) > 3 else '')) for a in mv))
     bfmt = lambda r: ('· ' + '/'.join((hist['stocks'][r['code']].get('boards') or [])[:2]) + ' ') if hist['stocks'][r['code']].get('boards') else ''

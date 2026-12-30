@@ -259,6 +259,7 @@
         <h3><span>一周记录 <span class="muted" id="trackMeta"></span></span><button class="btn" id="trackRefresh" style="font-size:12px;padding:5px 9px">刷新</button></h3>
         <div id="trackSummary" style="font-size:13px;line-height:1.7"></div>
         <div id="trackJudge" class="muted" style="margin:4px 0 8px;line-height:1.7"></div>
+        <div id="trackThemes" style="font-size:13px;line-height:1.6;margin:0 0 10px;padding:8px 10px;border:1px solid var(--border,#444);border-radius:8px"></div>
         <div id="trackBoards" style="font-size:13px;line-height:1.6;margin:0 0 10px;padding:8px 10px;border:1px dashed var(--border,#444);border-radius:8px"></div>
         <div class="actions" style="margin:0 0 8px;gap:6px;flex-wrap:wrap">入池日 <select id="trackFilter" style="font-size:12px;padding:4px 6px"></select> 档位 <select id="trackTier" style="font-size:12px;padding:4px 6px"><option value="all">全部</option><option value="突破候选">突破候选</option><option value="异动观察">异动观察</option><option value="ctrl">对照组</option></select> 板块 <select id="trackBoard" style="font-size:12px;padding:4px 6px;max-width:140px"></select></div>
         <div id="trackList"></div>
@@ -701,13 +702,15 @@ const SCORE_W = { A1:1,A2:1,A3:1, B1:1,B2:1,B3:1, C1:.5,C2:.5,C3:.5, D1:1.5,D2:.
   loadPush();
 
   // ---------- 一周记录（入池时间 / 逐日涨跌换手 / 分析判断 / 次日复盘） ----------
-  let TRACK=null, trackCode=null;
+  let TRACK=null, trackCode=null, THEMES=null;
   const VIEW_CLS={'看多':'j-bull','看空':'j-bear','中性':'j-mid'}, RES_CLS={'命中':'r-hit','失误':'r-miss','偏差':'r-dev'};
   async function loadTrack(force){
     if(TRACK && !force){ renderTrack(); return; }
     try{
       const r=await fetch('https://raw.githubusercontent.com/linmiao073/sector-stock-picker/main/data/pool_track.json?t='+Date.now(),{cache:'no-store'});
-      if(!r.ok) throw new Error('http '+r.status); TRACK=await r.json(); trackCode=null; $('trackDetail').style.display='none'; $('trackListWrap').style.display='block'; renderTrack();
+      if(!r.ok) throw new Error('http '+r.status); TRACK=await r.json();
+      try{ const rt=await fetch('https://raw.githubusercontent.com/linmiao073/sector-stock-picker/main/data/themes.json?t='+Date.now(),{cache:'no-store'}); THEMES=rt.ok? await rt.json():null; }catch(e){ THEMES=null; }
+      trackCode=null; $('trackDetail').style.display='none'; $('trackListWrap').style.display='block'; renderTrack();
     }catch(e){ $('trackList').innerHTML='<div class="status err">一周记录加载失败（'+e.message+'），稍后点「刷新」重试</div>'; $('trackSummary').textContent=''; $('trackJudge').textContent=''; $('trackMeta').textContent=''; }
   }
   function lastRec(st){ return st.daily && st.daily.length? st.daily[st.daily.length-1] : null; }
@@ -726,6 +729,12 @@ const SCORE_W = { A1:1,A2:1,A3:1, B1:1,B2:1,B3:1, C1:.5,C2:.5,C3:.5, D1:1.5,D2:.
       [].concat(st.boards).forEach(b=>{ const a=agg[b]=agg[b]||{n:0,bull:0,brk:0,pct:0,chg:0,items:[]}; a.n++; if(bull) a.bull++; if(r.group==='新突破') a.brk++; a.pct+=r.pct; a.chg+=r.chg_pool; if(bull) a.items.push((r.group==='新突破'?'★':'')+st.name+' '+fmtPct(r.pct)); }); });
     return Object.entries(agg).map(([b,a])=>({b,...a,pct:a.pct/a.n,chg:a.chg/a.n})).filter(a=>(a.brk||a.bull>=2)&&a.n>=3).sort((x,y)=> y.brk-x.brk||y.bull-x.bull||y.pct-x.pct).slice(0,8);
   }
+  function renderThemes(){
+    const el=$('trackThemes'); if(!el) return; const th=THEMES&&THEMES.themes||[];
+    if(!th.length){ el.innerHTML='<b>今日题材异动</b>：未出现跨板块联动簇'; return; }
+    el.innerHTML='<b>今日题材异动</b>（按走势联动自动聚类，跨行业；'+((THEMES.date||'').slice(5))+'）<div style="margin-top:4px">'+th.map(t=>`<div style="line-height:1.8"><span class="tag tier-a">${t.name}${t.shared_tag?'':' ·纯走势'}</span> <span class="muted">${t.size} 只 · 今日均 ${fmtPct(t.avg_pct)} · 领涨 ${t.leader.name} ${fmtPct(t.leader.pct)}</span><br><span style="font-size:12px">${t.members.map(m=>`<span data-code="${m.code}" style="cursor:pointer;text-decoration:underline dotted">${m.name} <span class="${cls(m.pct)}">${fmtPct(m.pct)}</span></span>`).join('、')}</span></div>`).join('')+'</div>';
+    el.querySelectorAll('[data-code]').forEach(x=>x.addEventListener('click',()=>openTrack(x.dataset.code)));
+  }
   function renderBoardMovers(stocks){
     const mv=boardMovers(stocks); const el=$('trackBoards'); if(!el) return;
     el.innerHTML= mv.length? '<b>今日板块异动</b>（★ 新突破 · 按板块内看多只数排序）<div style="margin-top:4px">'+mv.map(a=>`<div style="line-height:1.8"><span class="tag ${a.brk?'tier-a':a.bull>=2?'tier-b':''}">${a.b}</span> <span class="muted">看多 ${a.bull} / ${a.n} 只 · 板块内今日均 ${fmtPct(a.pct)} · 入池以来均 ${fmtPct(a.chg)}</span><br><span class="muted" style="font-size:11px">${a.items.slice(0,4).join('、')}${a.items.length>4? ' 等 '+a.items.length+' 只':''}</span></div>`).join('')+'</div>' : '<b>今日板块异动</b>：暂无板块出现 2 只以上看多或新突破';
@@ -739,6 +748,7 @@ const SCORE_W = { A1:1,A2:1,A3:1, B1:1,B2:1,B3:1, C1:.5,C2:.5,C3:.5, D1:1.5,D2:.
     $('trackJudge').innerHTML='今日判断：看多 '+(jt['看多']||0)+' · 中性 '+(jt['中性']||0)+' · 看空 '+(jt['看空']||0)
       +(Object.keys(rp).length? '<br>昨日判断复盘：命中 '+(rp['命中']||0)+' · 失误 '+(rp['失误']||0)+' · 偏差 '+(rp['偏差']||0):'')
       +(Object.keys(all).length? '<br>累计复盘：'+Object.keys(all).map(v=>v+' 命中 '+all[v]['命中']+' / 失误 '+all[v]['失误']+' / 偏差 '+all[v]['偏差']).join('；'):'');
+    renderThemes();
     renderBoardMovers(stocks);
     const viewOrder={'看多':0,'中性':1,'看空':2,'—':3};
     const dates=[...new Set(stocks.map(s=>s.entry_date))].sort();

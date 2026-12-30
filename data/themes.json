@@ -1,0 +1,190 @@
+{
+ "date": "2026-12-30",
+ "updated": "2026-12-30 20:32",
+ "params": {
+  "candPct": 2.0,
+  "win": 15,
+  "sameDays": 10,
+  "corrHigh": 0.7,
+  "corrTag": 0.4,
+  "minSize": 3,
+  "minAvgPct": 2.0,
+  "minStrong": 2
+ },
+ "cand_count": 19,
+ "themes": [
+  {
+   "name": "电子信息",
+   "size": 6,
+   "avg_pct": 4.67,
+   "shared_tag": true,
+   "leader": {
+    "code": "600850",
+    "name": "电科数字",
+    "pct": 9.99
+   },
+   "members": [
+    {
+     "code": "600850",
+     "name": "电科数字",
+     "pct": 9.99,
+     "group": "新突破",
+     "view": "看多",
+     "boards": [
+      "整体上市"
+     ]
+    },
+    {
+     "code": "002396",
+     "name": "星网锐捷",
+     "pct": 5.59,
+     "group": "新突破",
+     "view": "看多",
+     "boards": [
+      "电子支付",
+      "电子信息"
+     ]
+    },
+    {
+     "code": "002232",
+     "name": "启明信息",
+     "pct": 4.87,
+     "group": "新突破",
+     "view": "看多",
+     "boards": [
+      "电子信息"
+     ]
+    },
+    {
+     "code": "300380",
+     "name": "安硕信息",
+     "pct": 2.9,
+     "group": "跟踪中",
+     "view": "看多",
+     "boards": [
+      "电子信息"
+     ]
+    },
+    {
+     "code": "300579",
+     "name": "数字认证",
+     "pct": 2.63,
+     "group": "跟踪中",
+     "view": "中性",
+     "boards": [
+      "华为鸿蒙"
+     ]
+    },
+    {
+     "code": "002180",
+     "name": "奔图科技",
+     "pct": 2.02,
+     "group": "跟踪中",
+     "view": "看多",
+     "boards": [
+      "电子信息"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "走势联动",
+   "size": 4,
+   "avg_pct": 8.87,
+   "shared_tag": false,
+   "leader": {
+    "code": "301053",
+    "name": "远信工业",
+    "pct": 19.51
+   },
+   "members": [
+    {
+     "code": "301053",
+     "name": "远信工业",
+     "pct": 19.51,
+     "group": "新突破",
+     "view": "看多",
+     "boards": [
+      "专精特新"
+     ]
+    },
+    {
+     "code": "002734",
+     "name": "利民股份",
+     "pct": 7.96,
+     "group": "跟踪中",
+     "view": "中性",
+     "boards": [
+      "农药化肥"
+     ]
+    },
+    {
+     "code": "002040",
+     "name": "南 京 港",
+     "pct": 5.01,
+     "group": "跟踪中",
+     "view": "看多",
+     "boards": [
+      "交通运输"
+     ]
+    },
+    {
+     "code": "601678",
+     "name": "滨化股份",
+     "pct": 3.0,
+     "group": "跟踪中",
+     "view": "看多",
+     "boards": [
+      "化工行业",
+      "聚氨酯",
+      "氢能源"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "交通运输",
+   "size": 3,
+   "avg_pct": 6.54,
+   "shared_tag": true,
+   "leader": {
+    "code": "600026",
+    "name": "中远海能",
+    "pct": 7.65
+   },
+   "members": [
+    {
+     "code": "600026",
+     "name": "中远海能",
+     "pct": 7.65,
+     "group": "跟踪中",
+     "view": "看多",
+     "boards": [
+      "交通运输"
+     ]
+    },
+    {
+     "code": "601872",
+     "name": "招商轮船",
+     "pct": 7.02,
+     "group": "跟踪中",
+     "view": "中性",
+     "boards": [
+      "社保重仓",
+      "交通运输"
+     ]
+    },
+    {
+     "code": "601958",
+     "name": "金钼股份",
+     "pct": 4.96,
+     "group": "跟踪中",
+     "view": "看多",
+     "boards": [
+      "社保重仓"
+     ]
+    }
+   ]
+  }
+ ]
+}
