@@ -1,0 +1,321 @@
+{
+ "updated": "2026-12-30 11:42",
+ "minN": 30,
+ "days": 1,
+ "samples": {
+  "cand": 168,
+  "ctrl": 0,
+  "records": 168,
+  "fwd1": 46,
+  "target": 150
+ },
+ "groups": [
+  {
+   "key": "cand_a",
+   "label": "突破候选",
+   "n": 8,
+   "n3": 0,
+   "avg1": 0.08,
+   "win1": 37.5,
+   "avg3": null,
+   "win3": null,
+   "bench1": 0.23,
+   "ex1": -0.15,
+   "low": true
+  },
+  {
+   "key": "cand_b",
+   "label": "异动观察",
+   "n": 38,
+   "n3": 0,
+   "avg1": -0.46,
+   "win1": 50.0,
+   "avg3": null,
+   "win3": null,
+   "bench1": 0.23,
+   "ex1": -0.69,
+   "low": false
+  },
+  {
+   "key": "ctrl_hot",
+   "label": "对照 · 过热板块候选",
+   "n": 0,
+   "n3": 0,
+   "avg1": null,
+   "win1": null,
+   "avg3": null,
+   "win3": null,
+   "bench1": null,
+   "ex1": null,
+   "low": true
+  },
+  {
+   "key": "ctrl_below",
+   "label": "对照 · 5–6 分落选",
+   "n": 0,
+   "n3": 0,
+   "avg1": null,
+   "win1": null,
+   "avg3": null,
+   "win3": null,
+   "bench1": null,
+   "ex1": null,
+   "low": true
+  }
+ ],
+ "rules": [
+  {
+   "rule": "D1",
+   "n": 0,
+   "n3": 0,
+   "avg1": null,
+   "win1": null,
+   "avg3": null,
+   "win3": null,
+   "bench1": null,
+   "ex1": null,
+   "low": true
+  },
+  {
+   "rule": "D2",
+   "n": 0,
+   "n3": 0,
+   "avg1": null,
+   "win1": null,
+   "avg3": null,
+   "win3": null,
+   "bench1": null,
+   "ex1": null,
+   "low": true
+  },
+  {
+   "rule": "B1",
+   "n": 0,
+   "n3": 0,
+   "avg1": null,
+   "win1": null,
+   "avg3": null,
+   "win3": null,
+   "bench1": null,
+   "ex1": null,
+   "low": true
+  },
+  {
+   "rule": "B2",
+   "n": 0,
+   "n3": 0,
+   "avg1": null,
+   "win1": null,
+   "avg3": null,
+   "win3": null,
+   "bench1": null,
+   "ex1": null,
+   "low": true
+  },
+  {
+   "rule": "B3",
+   "n": 0,
+   "n3": 0,
+   "avg1": null,
+   "win1": null,
+   "avg3": null,
+   "win3": null,
+   "bench1": null,
+   "ex1": null,
+   "low": true
+  },
+  {
+   "rule": "C1",
+   "n": 0,
+   "n3": 0,
+   "avg1": null,
+   "win1": null,
+   "avg3": null,
+   "win3": null,
+   "bench1": null,
+   "ex1": null,
+   "low": true
+  },
+  {
+   "rule": "C2",
+   "n": 0,
+   "n3": 0,
+   "avg1": null,
+   "win1": null,
+   "avg3": null,
+   "win3": null,
+   "bench1": null,
+   "ex1": null,
+   "low": true
+  },
+  {
+   "rule": "C3",
+   "n": 0,
+   "n3": 0,
+   "avg1": null,
+   "win1": null,
+   "avg3": null,
+   "win3": null,
+   "bench1": null,
+   "ex1": null,
+   "low": true
+  },
+  {
+   "rule": "E1",
+   "n": 0,
+   "n3": 0,
+   "avg1": null,
+   "win1": null,
+   "avg3": null,
+   "win3": null,
+   "bench1": null,
+   "ex1": null,
+   "low": true
+  },
+  {
+   "rule": "E2",
+   "n": 0,
+   "n3": 0,
+   "avg1": null,
+   "win1": null,
+   "avg3": null,
+   "win3": null,
+   "bench1": null,
+   "ex1": null,
+   "low": true
+  },
+  {
+   "rule": "A1",
+   "n": 0,
+   "n3": 0,
+   "avg1": null,
+   "win1": null,
+   "avg3": null,
+   "win3": null,
+   "bench1": null,
+   "ex1": null,
+   "low": true
+  }
+ ],
+ "slots": [
+  {
+   "slot": "盘前名单",
+   "n": 0,
+   "n3": 0,
+   "avg1": null,
+   "win1": null,
+   "avg3": null,
+   "win3": null,
+   "bench1": null,
+   "ex1": null,
+   "low": true
+  },
+  {
+   "slot": "早盘确认",
+   "n": 0,
+   "n3": 0,
+   "avg1": null,
+   "win1": null,
+   "avg3": null,
+   "win3": null,
+   "bench1": null,
+   "ex1": null,
+   "low": true
+  },
+  {
+   "slot": "尾盘确认",
+   "n": 0,
+   "n3": 0,
+   "avg1": null,
+   "win1": null,
+   "avg3": null,
+   "win3": null,
+   "bench1": null,
+   "ex1": null,
+   "low": true
+  },
+  {
+   "slot": "建池",
+   "n": 45,
+   "n3": 0,
+   "avg1": -0.31,
+   "win1": 48.9,
+   "avg3": null,
+   "win3": null,
+   "bench1": 0.23,
+   "ex1": -0.54,
+   "low": false
+  },
+  {
+   "slot": "手动添加",
+   "n": 1,
+   "n3": 0,
+   "avg1": -2.71,
+   "win1": 0.0,
+   "avg3": null,
+   "win3": null,
+   "bench1": 0.23,
+   "ex1": -2.94,
+   "low": true
+  }
+ ],
+ "judge": [
+  {
+   "view": "看多",
+   "n": 8,
+   "reviewed": 0,
+   "hit": 0,
+   "miss": 0,
+   "dev": 0,
+   "avg_next": null,
+   "low": true
+  },
+  {
+   "view": "中性",
+   "n": 64,
+   "reviewed": 0,
+   "hit": 0,
+   "miss": 0,
+   "dev": 0,
+   "avg_next": null,
+   "low": true
+  },
+  {
+   "view": "看空",
+   "n": 96,
+   "reviewed": 0,
+   "hit": 0,
+   "miss": 0,
+   "dev": 0,
+   "avg_next": null,
+   "low": true
+  }
+ ],
+ "fb": {
+  "n": 0,
+  "fb": 0,
+  "rate": null,
+  "low": true
+ },
+ "mfe": {
+  "n": 0,
+  "n5": 0,
+  "med_mfe": null,
+  "med_mae": null,
+  "stop3": null,
+  "tp5": null,
+  "low": true
+ },
+ "byDay": [
+  {
+   "date": "2026-12-30",
+   "n": 168,
+   "avg": -2.76,
+   "up": 26,
+   "down": 142,
+   "hs300": 0.23,
+   "ex": -2.99
+  }
+ ],
+ "note": "收益以记录日收盘为基准、T+1 起算；超额 = 次日收益 − 次日沪深300 涨跌；样本少于 30 的格子标「样本少」，仅供参考。"
+}
