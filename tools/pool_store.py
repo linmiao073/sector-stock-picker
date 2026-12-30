@@ -32,6 +32,8 @@ def append_pool(items, date=None, slot=None, note=None, control=None):
     new = dup = 0
     for it in items:
         code = str(it['code'])
+        if code[:1] in ('4', '8', '9'):
+            continue  # 北交所不看（用户 2026-12-30 要求）
         seen = {"date": date, "slot": slot, "tier": it.get('tier'), "score": it.get('score'), "price": it.get('price')}
         if code in idx:
             dup += 1

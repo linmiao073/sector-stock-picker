@@ -159,6 +159,8 @@ def score_stock(s, bname):
     float_yi = float(s.get("nmc") or 0) / 1e4
     if "ST" in name.upper() or "退" in name:
         return None, "ST"
+    if code[:1] in ("4", "8", "9"):
+        return None, "北交所"
     if price <= 0 or vol <= 0:
         return None, "停牌"
     k = kline_with_today(code, s)

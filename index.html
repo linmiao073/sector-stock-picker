@@ -303,6 +303,7 @@ function scoreStock(rows, quote){
   const n = rows.length;
   // ---- 硬过滤 ----
   if(quote && /ST|退/.test(quote.name||'')) r.reasons.push('ST/退市风险');
+  if(quote && /^[489]/.test(String(quote.code||''))) r.reasons.push('北交所（不看）');
   if(quote && !(quote.price>0)) r.reasons.push('停牌或无成交');
   if(n < RULES.minBars) r.reasons.push('次新股（K线不足60日）');
   const ret20 = pct(close[n-1], close[Math.max(0,n-21)]);
@@ -512,7 +513,7 @@ const SCORE_W = { A1:1,A2:1,A3:1, B1:1,B2:1,B3:1, C1:.5,C2:.5,C3:.5, D1:1.5,D2:.
     $('sdName').textContent=s.name; $('sdStrength').textContent='强度计算中…';
     $('sdStocks').innerHTML='<div class="status"><span class="loader"></span>加载成分股…</div>'; window.scrollTo({top:0});
     try{
-      const arr=(await getSinaConstituents(node)).slice(0,30); const quotes=await getQuotes(arr.map(x=>txCode(x.code)));
+      const arr=(await getSinaConstituents(node)).filter(x=>!/^[489]/.test(String(x.code))).slice(0,30); const quotes=await getQuotes(arr.map(x=>txCode(x.code)));
       $('sdStocks').innerHTML=arr.map(s2=>{ const q=quotes[s2.code]; return `<div class="row" data-code="${s2.code}">
         <div><div class="name">${s2.name} <span class="muted">${s2.code}</span>${q&&/ST/.test(q.name)?'<span class="tag no">ST</span>':''}${boardTags(knownBoards(s2.code))}</div>
         <div class="meta">成交 ${fmtAmt(s2.amount||0)} · 换手 ${(s2.turnoverratio||0).toFixed(2)}% · 流通 ${q&&q.floatMv? q.floatMv.toFixed(0)+'亿':'—'}</div></div>
