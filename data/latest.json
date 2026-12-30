@@ -1,1321 +1,175 @@
 {
-  "slot": "盘前名单",
-  "time": "2026-12-30 08:48",
+  "slot": "早盘确认",
+  "time": "2026-12-30 09:46",
   "source": "新浪财经成分股+日K线（妙想连接器备用口径）",
   "counts": {
     "boardsTotal": 109,
-    "boardsHit": 11,
-    "stocks": 1430,
-    "scored": 474,
-    "cands": 90
+    "boardsHit": 4,
+    "stocks": 248,
+    "scored": 25,
+    "cands": 10
   },
   "boards": [
     {
-      "name": "电子支付",
+      "name": "信息安全",
       "type": "概念",
-      "ret5": 4.26,
+      "ret5": 11.48,
       "ret20": 15.74,
       "score": 4
     },
     {
-      "name": "机械行业",
-      "type": "行业",
-      "ret5": 6.5,
-      "ret20": 11.66,
-      "score": 4
-    },
-    {
-      "name": "军工航天",
+      "name": "整体上市",
       "type": "概念",
-      "ret5": 4.8,
-      "ret20": 9.97,
+      "ret5": 2.61,
+      "ret20": 12.05,
       "score": 4
     },
     {
-      "name": "电子信息",
-      "type": "行业",
-      "ret5": 2.78,
-      "ret20": 9.73,
-      "score": 4
-    },
-    {
-      "name": "汽车制造",
-      "type": "行业",
-      "ret5": 2.67,
-      "ret20": 7.2,
-      "score": 4
-    },
-    {
-      "name": "物联网",
+      "name": "核电核能",
       "type": "概念",
-      "ret5": 2.02,
-      "ret20": 6.89,
-      "score": 4
-    },
-    {
-      "name": "国防军工",
-      "type": "概念",
-      "ret5": 4.56,
-      "ret20": 6.72,
-      "score": 4
-    },
-    {
-      "name": "军民融合",
-      "type": "概念",
-      "ret5": 4.97,
-      "ret20": 5.73,
+      "ret5": 4.72,
+      "ret20": 8.25,
       "score": 4
     },
     {
       "name": "社保重仓",
       "type": "概念",
-      "ret5": 0.32,
-      "ret20": 5.02,
+      "ret5": 2.65,
+      "ret20": 6.43,
       "score": 4
-    },
-    {
-      "name": "白酒概念",
-      "type": "概念",
-      "ret5": -2.23,
-      "ret20": 9.39,
-      "score": 3
-    },
-    {
-      "name": "酒店旅游",
-      "type": "行业",
-      "ret5": -2.28,
-      "ret20": 5.65,
-      "score": 3
     }
   ],
   "boardsNote": "",
   "items": [
     {
-      "code": "600271",
-      "name": "航天信息",
+      "code": "600850",
+      "name": "电科数字",
       "boards": [
-        "电子支付",
-        "军工航天",
-        "电子信息",
-        "物联网",
-        "国防军工"
+        "整体上市"
       ],
       "tier": "突破候选",
-      "score": 8.0,
-      "anomaly": "12-29",
-      "pct": 10.06,
-      "turnover": 4.14,
-      "price": 7.66
-    },
-    {
-      "code": "300248",
-      "name": "新开普",
-      "boards": [
-        "电子支付",
-        "电子信息",
-        "物联网"
-      ],
-      "tier": "异动观察",
-      "score": 9.0,
-      "anomaly": "12-21",
-      "pct": 4.62,
-      "turnover": 5.95,
-      "price": 8.38
-    },
-    {
-      "code": "002645",
-      "name": "华宏科技",
-      "boards": [
-        "机械行业"
-      ],
-      "tier": "异动观察",
-      "score": 9.0,
-      "anomaly": "12-25",
-      "pct": 2.08,
-      "turnover": 19.99,
-      "price": 15.2
-    },
-    {
-      "code": "002530",
-      "name": "金财互联",
-      "boards": [
-        "机械行业"
-      ],
-      "tier": "异动观察",
-      "score": 9.0,
-      "anomaly": "12-21",
-      "pct": 1.77,
-      "turnover": 13.2,
-      "price": 8.06
-    },
-    {
-      "code": "002649",
-      "name": "博彦科技",
-      "boards": [
-        "电子信息"
-      ],
-      "tier": "异动观察",
-      "score": 9.0,
-      "anomaly": "12-29",
-      "pct": 6.2,
-      "turnover": 6.02,
-      "price": 9.93
-    },
-    {
-      "code": "002117",
-      "name": "东港股份",
-      "boards": [
-        "电子支付"
-      ],
-      "tier": "异动观察",
       "score": 8.5,
-      "anomaly": "12-21",
-      "pct": 2.73,
-      "turnover": 3.12,
-      "price": 6.78
-    },
-    {
-      "code": "002366",
-      "name": "融发核电",
-      "boards": [
-        "机械行业",
-        "国防军工"
-      ],
-      "tier": "异动观察",
-      "score": 8.5,
-      "anomaly": "12-22",
-      "pct": 3.06,
-      "turnover": 4.97,
-      "price": 5.39
-    },
-    {
-      "code": "002559",
-      "name": "亚威股份",
-      "boards": [
-        "机械行业"
-      ],
-      "tier": "异动观察",
-      "score": 8.5,
-      "anomaly": "12-22",
-      "pct": -0.73,
-      "turnover": 6.09,
-      "price": 8.1
-    },
-    {
-      "code": "300229",
-      "name": "拓尔思",
-      "boards": [
-        "军工航天",
-        "电子信息",
-        "国防军工"
-      ],
-      "tier": "异动观察",
-      "score": 8.5,
-      "anomaly": "12-21",
-      "pct": 3.15,
-      "turnover": 7.68,
-      "price": 14.06
-    },
-    {
-      "code": "300170",
-      "name": "汉得信息",
-      "boards": [
-        "电子信息"
-      ],
-      "tier": "异动观察",
-      "score": 8.5,
-      "anomaly": "12-21",
-      "pct": 1.53,
-      "turnover": 7.03,
-      "price": 13.96
-    },
-    {
-      "code": "600588",
-      "name": "用友网络",
-      "boards": [
-        "电子信息"
-      ],
-      "tier": "异动观察",
-      "score": 8.5,
-      "anomaly": "12-21",
-      "pct": -0.93,
-      "turnover": 2.34,
-      "price": 9.62
-    },
-    {
-      "code": "002279",
-      "name": "久其软件",
-      "boards": [
-        "电子信息"
-      ],
-      "tier": "异动观察",
-      "score": 8.5,
-      "anomaly": "12-21",
-      "pct": 0.48,
-      "turnover": 10.31,
-      "price": 6.22
-    },
-    {
-      "code": "300380",
-      "name": "安硕信息",
-      "boards": [
-        "电子信息"
-      ],
-      "tier": "异动观察",
-      "score": 8.5,
-      "anomaly": "12-21",
-      "pct": 3.28,
-      "turnover": 3.4,
-      "price": 25.51
-    },
-    {
-      "code": "300066",
-      "name": "三川智慧",
-      "boards": [
-        "物联网"
-      ],
-      "tier": "异动观察",
-      "score": 8.5,
-      "anomaly": "12-25",
-      "pct": -1.73,
-      "turnover": 6.1,
-      "price": 4.55
-    },
-    {
-      "code": "002049",
-      "name": "紫光国微",
-      "boards": [
-        "电子支付",
-        "军工航天",
-        "国防军工"
-      ],
-      "tier": "异动观察",
-      "score": 8.0,
-      "anomaly": "12-21",
-      "pct": 5.49,
-      "turnover": 3.17,
-      "price": 53.64
+      "anomaly": "12-17",
+      "pct": 9.99,
+      "turnover": 2.12,
+      "price": 16.95
     },
     {
       "code": "300188",
       "name": "国投智能",
       "boards": [
-        "电子支付",
-        "电子信息"
+        "信息安全"
       ],
       "tier": "异动观察",
       "score": 8.0,
       "anomaly": "12-21",
-      "pct": 5.47,
-      "turnover": 5.13,
-      "price": 12.14
-    },
-    {
-      "code": "002609",
-      "name": "捷顺科技",
-      "boards": [
-        "电子支付",
-        "电子信息"
-      ],
-      "tier": "异动观察",
-      "score": 8.0,
-      "anomaly": "12-18",
-      "pct": 0.27,
-      "turnover": 2.97,
-      "price": 7.58
+      "pct": 0.08,
+      "turnover": 1.06,
+      "price": 12.15
     },
     {
       "code": "002255",
       "name": "海陆重工",
       "boards": [
-        "机械行业"
+        "核电核能"
       ],
       "tier": "异动观察",
       "score": 8.0,
       "anomaly": "12-18",
-      "pct": 5.1,
-      "turnover": 14.34,
-      "price": 7.63
+      "pct": 1.05,
+      "turnover": 5.2,
+      "price": 7.71
     },
     {
-      "code": "000777",
-      "name": "中核科技",
+      "code": "300229",
+      "name": "拓尔思",
       "boards": [
-        "机械行业",
-        "军工航天",
-        "国防军工"
+        "信息安全"
       ],
       "tier": "异动观察",
-      "score": 8.0,
-      "anomaly": "12-18",
-      "pct": 2.68,
-      "turnover": 1.64,
-      "price": 14.57
-    },
-    {
-      "code": "002519",
-      "name": "银河电子",
-      "boards": [
-        "军工航天",
-        "电子信息",
-        "国防军工",
-        "军民融合"
-      ],
-      "tier": "异动观察",
-      "score": 8.0,
+      "score": 7.5,
       "anomaly": "12-21",
-      "pct": 1.09,
-      "turnover": 6.8,
-      "price": 4.65
+      "pct": -3.06,
+      "turnover": 1.43,
+      "price": 13.63
     },
     {
-      "code": "600536",
-      "name": "中国软件",
+      "code": "600980",
+      "name": "北矿科技",
       "boards": [
-        "电子信息"
+        "整体上市"
       ],
       "tier": "异动观察",
-      "score": 8.0,
-      "anomaly": "12-21",
-      "pct": 3.67,
-      "turnover": 3.07,
-      "price": 30.79
+      "score": 7.5,
+      "anomaly": "12-25",
+      "pct": -1.81,
+      "turnover": 1.12,
+      "price": 19.02
     },
     {
-      "code": "002180",
-      "name": "奔图科技",
+      "code": "002366",
+      "name": "融发核电",
       "boards": [
-        "电子信息"
+        "核电核能"
       ],
       "tier": "异动观察",
-      "score": 8.0,
-      "anomaly": "12-29",
-      "pct": 5.07,
-      "turnover": 1.67,
-      "price": 15.35
-    },
-    {
-      "code": "002376",
-      "name": "新北洋",
-      "boards": [
-        "电子信息"
-      ],
-      "tier": "异动观察",
-      "score": 8.0,
-      "anomaly": "12-24",
-      "pct": 3.1,
-      "turnover": 4.55,
-      "price": 5.98
-    },
-    {
-      "code": "002662",
-      "name": "峰璟股份",
-      "boards": [
-        "汽车制造"
-      ],
-      "tier": "异动观察",
-      "score": 8.0,
+      "score": 7.5,
       "anomaly": "12-22",
-      "pct": -4.49,
-      "turnover": 1.88,
-      "price": 2.55
-    },
-    {
-      "code": "002917",
-      "name": "金奥博",
-      "boards": [
-        "国防军工"
-      ],
-      "tier": "异动观察",
-      "score": 8.0,
-      "anomaly": "12-29",
-      "pct": 4.37,
-      "turnover": 2.72,
-      "price": 8.84
-    },
-    {
-      "code": "000948",
-      "name": "南天信息",
-      "boards": [
-        "电子支付",
-        "电子信息"
-      ],
-      "tier": "异动观察",
-      "score": 7.5,
-      "anomaly": "12-21",
-      "pct": 3.94,
-      "turnover": 6.57,
-      "price": 15.05
-    },
-    {
-      "code": "002315",
-      "name": "焦点科技",
-      "boards": [
-        "电子支付",
-        "电子信息"
-      ],
-      "tier": "异动观察",
-      "score": 7.5,
-      "anomaly": "12-21",
-      "pct": 0.51,
-      "turnover": 1.69,
-      "price": 27.42
-    },
-    {
-      "code": "603308",
-      "name": "应流股份",
-      "boards": [
-        "机械行业"
-      ],
-      "tier": "异动观察",
-      "score": 7.5,
-      "anomaly": "12-28",
-      "pct": -1.05,
-      "turnover": 2.14,
-      "price": 27.36
-    },
-    {
-      "code": "601177",
-      "name": "杭齿前进",
-      "boards": [
-        "机械行业"
-      ],
-      "tier": "异动观察",
-      "score": 7.5,
-      "anomaly": "12-24",
-      "pct": 2.63,
-      "turnover": 3.54,
-      "price": 14.03
-    },
-    {
-      "code": "300358",
-      "name": "楚天科技",
-      "boards": [
-        "机械行业"
-      ],
-      "tier": "异动观察",
-      "score": 7.5,
-      "anomaly": "12-21",
-      "pct": 1.72,
-      "turnover": 1.68,
-      "price": 8.27
-    },
-    {
-      "code": "600602",
-      "name": "云赛智联",
-      "boards": [
-        "军工航天",
-        "物联网",
-        "国防军工"
-      ],
-      "tier": "异动观察",
-      "score": 7.5,
-      "anomaly": "12-29",
-      "pct": 4.01,
-      "turnover": 2.34,
-      "price": 14.51
-    },
-    {
-      "code": "002465",
-      "name": "海格通信",
-      "boards": [
-        "军工航天",
-        "电子信息",
-        "国防军工",
-        "军民融合"
-      ],
-      "tier": "异动观察",
-      "score": 7.5,
-      "anomaly": "12-21",
-      "pct": 2.52,
-      "turnover": 1.13,
-      "price": 8.96
+      "pct": -1.48,
+      "turnover": 1.1,
+      "price": 5.31
     },
     {
       "code": "300017",
       "name": "网宿科技",
       "boards": [
-        "电子信息"
+        "信息安全"
       ],
       "tier": "异动观察",
-      "score": 7.5,
+      "score": 7.0,
       "anomaly": "12-21",
-      "pct": -1.03,
-      "turnover": 8.11,
-      "price": 19.25
+      "pct": 0.47,
+      "turnover": 1.13,
+      "price": 19.34
     },
     {
-      "code": "002230",
-      "name": "科大讯飞",
+      "code": "300311",
+      "name": "任子行",
       "boards": [
-        "电子信息"
+        "信息安全"
       ],
       "tier": "异动观察",
-      "score": 7.5,
+      "score": 7.0,
       "anomaly": "12-21",
-      "pct": -0.79,
-      "turnover": 1.23,
-      "price": 35.07
+      "pct": 0.52,
+      "turnover": 6.16,
+      "price": 5.75
     },
     {
-      "code": "300348",
-      "name": "长亮科技",
+      "code": "000881",
+      "name": "中广核技",
       "boards": [
-        "电子信息"
-      ],
-      "tier": "异动观察",
-      "score": 7.5,
-      "anomaly": "12-21",
-      "pct": 2.5,
-      "turnover": 7.73,
-      "price": 10.26
-    },
-    {
-      "code": "600776",
-      "name": "东方通信",
-      "boards": [
-        "电子信息"
-      ],
-      "tier": "异动观察",
-      "score": 7.5,
-      "anomaly": "12-17",
-      "pct": 2.96,
-      "turnover": 4.22,
-      "price": 12.51
-    },
-    {
-      "code": "002153",
-      "name": "石基信息",
-      "boards": [
-        "电子信息"
-      ],
-      "tier": "异动观察",
-      "score": 7.5,
-      "anomaly": "12-21",
-      "pct": 0.0,
-      "turnover": 1.01,
-      "price": 6.78
-    },
-    {
-      "code": "600288",
-      "name": "大恒科技",
-      "boards": [
-        "电子信息"
-      ],
-      "tier": "异动观察",
-      "score": 7.5,
-      "anomaly": "12-21",
-      "pct": 2.18,
-      "turnover": 2.03,
-      "price": 9.36
-    },
-    {
-      "code": "603712",
-      "name": "七一二",
-      "boards": [
-        "国防军工"
-      ],
-      "tier": "异动观察",
-      "score": 7.5,
-      "anomaly": "12-22",
-      "pct": 1.8,
-      "turnover": 5.86,
-      "price": 13.55
-    },
-    {
-      "code": "300490",
-      "name": "华自科技",
-      "boards": [
-        "国防军工"
-      ],
-      "tier": "异动观察",
-      "score": 7.5,
-      "anomaly": "12-25",
-      "pct": -3.47,
-      "turnover": 10.77,
-      "price": 8.9
-    },
-    {
-      "code": "002396",
-      "name": "星网锐捷",
-      "boards": [
-        "电子支付",
-        "电子信息"
+        "核电核能"
       ],
       "tier": "异动观察",
       "score": 7.0,
       "anomaly": "12-17",
-      "pct": 10.0,
-      "turnover": 10.08,
-      "price": 26.29
+      "pct": 0.76,
+      "turnover": 1.39,
+      "price": 6.66
     },
     {
-      "code": "300130",
-      "name": "新国都",
+      "code": "600271",
+      "name": "航天信息",
       "boards": [
-        "电子支付",
-        "电子信息"
-      ],
-      "tier": "异动观察",
-      "score": 7.0,
-      "anomaly": "12-21",
-      "pct": 0.26,
-      "turnover": 2.48,
-      "price": 19.51
-    },
-    {
-      "code": "300092",
-      "name": "科新机电",
-      "boards": [
-        "机械行业",
-        "军工航天",
-        "国防军工"
-      ],
-      "tier": "异动观察",
-      "score": 7.0,
-      "anomaly": "12-23",
-      "pct": -0.54,
-      "turnover": 4.68,
-      "price": 12.94
-    },
-    {
-      "code": "600850",
-      "name": "电科数字",
-      "boards": [
-        "军工航天",
-        "电子信息",
-        "国防军工"
-      ],
-      "tier": "异动观察",
-      "score": 7.0,
-      "anomaly": "12-17",
-      "pct": 4.76,
-      "turnover": 5.58,
-      "price": 15.41
-    },
-    {
-      "code": "002583",
-      "name": "海能达",
-      "boards": [
-        "军工航天",
-        "电子信息",
-        "国防军工"
-      ],
-      "tier": "异动观察",
-      "score": 7.0,
-      "anomaly": "12-17",
-      "pct": 9.96,
-      "turnover": 3.71,
-      "price": 9.94
-    },
-    {
-      "code": "002406",
-      "name": "远东传动",
-      "boards": [
-        "军工航天",
-        "汽车制造",
-        "国防军工",
-        "军民融合"
-      ],
-      "tier": "异动观察",
-      "score": 7.0,
-      "anomaly": "12-22",
-      "pct": 1.88,
-      "turnover": 7.59,
-      "price": 6.52
-    },
-    {
-      "code": "600570",
-      "name": "恒生电子",
-      "boards": [
-        "电子信息"
-      ],
-      "tier": "异动观察",
-      "score": 7.0,
-      "anomaly": "12-21",
-      "pct": 0.48,
-      "turnover": 1.91,
-      "price": 25.09
-    },
-    {
-      "code": "002232",
-      "name": "启明信息",
-      "boards": [
-        "电子信息"
-      ],
-      "tier": "异动观察",
-      "score": 7.0,
-      "anomaly": "12-21",
-      "pct": 5.12,
-      "turnover": 8.12,
-      "price": 15.6
-    },
-    {
-      "code": "300250",
-      "name": "初灵信息",
-      "boards": [
-        "电子信息"
-      ],
-      "tier": "异动观察",
-      "score": 7.0,
-      "anomaly": "12-21",
-      "pct": 11.58,
-      "turnover": 15.3,
-      "price": 14.65
-    },
-    {
-      "code": "300231",
-      "name": "银信科技",
-      "boards": [
-        "电子信息"
-      ],
-      "tier": "异动观察",
-      "score": 7.0,
-      "anomaly": "12-24",
-      "pct": 3.83,
-      "turnover": 8.65,
-      "price": 8.4
-    },
-    {
-      "code": "600756",
-      "name": "浪潮软件",
-      "boards": [
-        "电子信息"
-      ],
-      "tier": "异动观察",
-      "score": 7.0,
-      "anomaly": "12-21",
-      "pct": 2.98,
-      "turnover": 3.46,
-      "price": 12.79
-    },
-    {
-      "code": "002488",
-      "name": "金固股份",
-      "boards": [
-        "汽车制造"
-      ],
-      "tier": "异动观察",
-      "score": 7.0,
-      "anomaly": "12-24",
-      "pct": -0.98,
-      "turnover": 2.57,
-      "price": 6.05
-    },
-    {
-      "code": "600335",
-      "name": "国机汽车",
-      "boards": [
-        "汽车制造"
-      ],
-      "tier": "异动观察",
-      "score": 7.0,
-      "anomaly": "12-17",
-      "pct": 0.37,
-      "turnover": 1.64,
-      "price": 5.49
-    },
-    {
-      "code": "002050",
-      "name": "三花智控",
-      "boards": [
-        "机械行业"
-      ],
-      "tier": "异动观察",
-      "score": 6.5,
-      "anomaly": "12-24",
-      "pct": 0.23,
-      "turnover": 1.35,
-      "price": 34.29
-    },
-    {
-      "code": "002248",
-      "name": "华东数控",
-      "boards": [
-        "机械行业"
-      ],
-      "tier": "异动观察",
-      "score": 6.5,
-      "anomaly": "12-18",
-      "pct": 4.73,
-      "turnover": 15.33,
-      "price": 10.62
-    },
-    {
-      "code": "600579",
-      "name": "中化装备",
-      "boards": [
-        "机械行业"
-      ],
-      "tier": "异动观察",
-      "score": 6.5,
-      "anomaly": "12-24",
-      "pct": 2.7,
-      "turnover": 6.47,
-      "price": 7.22
-    },
-    {
-      "code": "300415",
-      "name": "伊之密",
-      "boards": [
-        "机械行业"
-      ],
-      "tier": "异动观察",
-      "score": 6.5,
-      "anomaly": "12-17",
-      "pct": 1.2,
-      "turnover": 2.29,
-      "price": 20.3
-    },
-    {
-      "code": "000026",
-      "name": "飞亚达",
-      "boards": [
-        "军工航天",
-        "国防军工"
-      ],
-      "tier": "异动观察",
-      "score": 6.5,
-      "anomaly": "12-25",
-      "pct": 4.19,
-      "turnover": 10.98,
-      "price": 31.8
-    },
-    {
-      "code": "002338",
-      "name": "奥普光电",
-      "boards": [
-        "军工航天",
-        "国防军工"
-      ],
-      "tier": "异动观察",
-      "score": 6.5,
-      "anomaly": "12-22",
-      "pct": -0.36,
-      "turnover": 5.85,
-      "price": 46.82
-    },
-    {
-      "code": "600391",
-      "name": "航发科技",
-      "boards": [
-        "军工航天",
-        "国防军工"
-      ],
-      "tier": "异动观察",
-      "score": 6.5,
-      "anomaly": "12-21",
-      "pct": 0.34,
-      "turnover": 4.69,
-      "price": 38.03
-    },
-    {
-      "code": "600990",
-      "name": "四创电子",
-      "boards": [
-        "军工航天",
-        "电子信息",
-        "物联网",
-        "国防军工"
-      ],
-      "tier": "异动观察",
-      "score": 6.5,
-      "anomaly": "12-17",
-      "pct": 4.48,
-      "turnover": 1.4,
-      "price": 16.31
-    },
-    {
-      "code": "002657",
-      "name": "中科金财",
-      "boards": [
-        "电子信息"
-      ],
-      "tier": "异动观察",
-      "score": 6.5,
-      "anomaly": "12-24",
-      "pct": 10.0,
-      "turnover": 9.75,
-      "price": 15.73
-    },
-    {
-      "code": "600446",
-      "name": "金证股份",
-      "boards": [
-        "电子信息"
-      ],
-      "tier": "异动观察",
-      "score": 6.5,
-      "anomaly": "12-21",
-      "pct": 2.28,
-      "turnover": 4.92,
-      "price": 10.33
-    },
-    {
-      "code": "603000",
-      "name": "人民网",
-      "boards": [
-        "电子信息"
-      ],
-      "tier": "异动观察",
-      "score": 6.5,
-      "anomaly": "12-21",
-      "pct": 2.3,
-      "turnover": 1.62,
-      "price": 15.99
-    },
-    {
-      "code": "000681",
-      "name": "视觉中国",
-      "boards": [
-        "电子信息"
-      ],
-      "tier": "异动观察",
-      "score": 6.5,
-      "anomaly": "12-21",
-      "pct": 1.06,
-      "turnover": 1.74,
-      "price": 13.38
-    },
-    {
-      "code": "300271",
-      "name": "华宇软件",
-      "boards": [
-        "电子信息"
-      ],
-      "tier": "异动观察",
-      "score": 6.5,
-      "anomaly": "12-21",
-      "pct": 3.38,
-      "turnover": 2.8,
-      "price": 5.51
-    },
-    {
-      "code": "002362",
-      "name": "汉王科技",
-      "boards": [
-        "电子信息"
-      ],
-      "tier": "异动观察",
-      "score": 6.5,
-      "anomaly": "12-21",
-      "pct": 4.2,
-      "turnover": 3.87,
-      "price": 14.65
-    },
-    {
-      "code": "300168",
-      "name": "万达信息",
-      "boards": [
-        "电子信息",
-        "物联网"
-      ],
-      "tier": "异动观察",
-      "score": 6.5,
-      "anomaly": "12-21",
-      "pct": 2.47,
-      "turnover": 1.75,
-      "price": 4.15
-    },
-    {
-      "code": "603997",
-      "name": "继峰股份",
-      "boards": [
-        "汽车制造"
-      ],
-      "tier": "异动观察",
-      "score": 6.5,
-      "anomaly": "12-17",
-      "pct": 4.61,
-      "turnover": 2.36,
-      "price": 11.58
-    },
-    {
-      "code": "001696",
-      "name": "宗申动力",
-      "boards": [
-        "军民融合"
-      ],
-      "tier": "异动观察",
-      "score": 6.5,
-      "anomaly": "12-21",
-      "pct": -0.34,
-      "turnover": 1.24,
-      "price": 11.86
-    },
-    {
-      "code": "000007",
-      "name": "全新好",
-      "boards": [
-        "酒店旅游"
-      ],
-      "tier": "异动观察",
-      "score": 6.5,
-      "anomaly": "12-21",
-      "pct": 1.61,
-      "turnover": 1.09,
-      "price": 8.2
-    },
-    {
-      "code": "000032",
-      "name": "深桑达Ａ",
-      "boards": [
-        "电子支付",
-        "电子信息"
-      ],
-      "tier": "异动观察",
-      "score": 6.0,
-      "anomaly": "12-25",
-      "pct": 9.96,
-      "turnover": 7.48,
-      "price": 11.81
-    },
-    {
-      "code": "002611",
-      "name": "东方精工",
-      "boards": [
-        "机械行业",
-        "国防军工",
-        "军民融合"
+        "信息安全"
       ],
       "tier": "异动观察",
       "score": 6.0,
       "anomaly": "12-29",
-      "pct": 7.88,
-      "turnover": 6.03,
-      "price": 13.96
-    },
-    {
-      "code": "300402",
-      "name": "宝色股份",
-      "boards": [
-        "机械行业",
-        "军工航天",
-        "国防军工"
-      ],
-      "tier": "异动观察",
-      "score": 6.0,
-      "anomaly": "12-18",
-      "pct": 1.97,
-      "turnover": 1.15,
-      "price": 12.44
-    },
-    {
-      "code": "300456",
-      "name": "赛微电子",
-      "boards": [
-        "军工航天",
-        "国防军工",
-        "军民融合"
-      ],
-      "tier": "异动观察",
-      "score": 6.0,
-      "anomaly": "12-24",
-      "pct": 0.6,
-      "turnover": 6.67,
-      "price": 26.98
-    },
-    {
-      "code": "002414",
-      "name": "高德红外",
-      "boards": [
-        "军工航天",
-        "国防军工",
-        "军民融合"
-      ],
-      "tier": "异动观察",
-      "score": 6.0,
-      "anomaly": "12-25",
-      "pct": 0.75,
-      "turnover": 1.6,
-      "price": 10.75
-    },
-    {
-      "code": "300213",
-      "name": "佳讯飞鸿",
-      "boards": [
-        "军工航天",
-        "电子信息",
-        "物联网",
-        "国防军工",
-        "军民融合"
-      ],
-      "tier": "异动观察",
-      "score": 6.0,
-      "anomaly": "12-29",
-      "pct": 8.25,
-      "turnover": 5.35,
-      "price": 6.3
-    },
-    {
-      "code": "300542",
-      "name": "新晨科技",
-      "boards": [
-        "军工航天",
-        "国防军工"
-      ],
-      "tier": "异动观察",
-      "score": 6.0,
-      "anomaly": "12-23",
-      "pct": 4.38,
-      "turnover": 6.29,
-      "price": 11.44
-    },
-    {
-      "code": "300378",
-      "name": "鼎捷数智",
-      "boards": [
-        "电子信息"
-      ],
-      "tier": "异动观察",
-      "score": 6.0,
-      "anomaly": "12-21",
-      "pct": -1.64,
-      "turnover": 6.82,
-      "price": 35.95
-    },
-    {
-      "code": "600556",
-      "name": "天下秀",
-      "boards": [
-        "电子信息"
-      ],
-      "tier": "异动观察",
-      "score": 6.0,
-      "anomaly": "12-21",
-      "pct": 0.55,
-      "turnover": 1.7,
-      "price": 3.66
-    },
-    {
-      "code": "300288",
-      "name": "朗玛信息",
-      "boards": [
-        "电子信息"
-      ],
-      "tier": "异动观察",
-      "score": 6.0,
-      "anomaly": "12-21",
-      "pct": 2.58,
-      "turnover": 1.66,
-      "price": 7.95
-    },
-    {
-      "code": "300100",
-      "name": "双林股份",
-      "boards": [
-        "汽车制造"
-      ],
-      "tier": "异动观察",
-      "score": 6.0,
-      "anomaly": "12-17",
-      "pct": -1.32,
-      "turnover": 6.83,
-      "price": 26.85
-    },
-    {
-      "code": "002048",
-      "name": "宁波华翔",
-      "boards": [
-        "汽车制造"
-      ],
-      "tier": "异动观察",
-      "score": 6.0,
-      "anomaly": "12-24",
-      "pct": 10.02,
-      "turnover": 4.69,
-      "price": 21.31
-    },
-    {
-      "code": "000710",
-      "name": "贝瑞基因",
-      "boards": [
-        "汽车制造"
-      ],
-      "tier": "异动观察",
-      "score": 6.0,
-      "anomaly": "12-17",
-      "pct": 7.76,
-      "turnover": 13.69,
-      "price": 8.33
-    },
-    {
-      "code": "002593",
-      "name": "日上集团",
-      "boards": [
-        "汽车制造"
-      ],
-      "tier": "异动观察",
-      "score": 6.0,
-      "anomaly": "12-29",
-      "pct": 10.14,
-      "turnover": 8.47,
-      "price": 3.91
-    },
-    {
-      "code": "002028",
-      "name": "思源电气",
-      "boards": [
-        "物联网"
-      ],
-      "tier": "异动观察",
-      "score": 6.0,
-      "anomaly": "12-24",
-      "pct": 0.09,
-      "turnover": 1.37,
-      "price": 104.62
-    },
-    {
-      "code": "300203",
-      "name": "聚光科技",
-      "boards": [
-        "物联网"
-      ],
-      "tier": "异动观察",
-      "score": 6.0,
-      "anomaly": "12-24",
-      "pct": 3.17,
-      "turnover": 1.67,
-      "price": 10.42
-    },
-    {
-      "code": "300667",
-      "name": "必创科技",
-      "boards": [
-        "国防军工"
-      ],
-      "tier": "异动观察",
-      "score": 6.0,
-      "anomaly": "12-17",
-      "pct": 2.04,
-      "turnover": 3.29,
-      "price": 14.49
-    },
-    {
-      "code": "002389",
-      "name": "航天彩虹",
-      "boards": [
-        "军民融合"
-      ],
-      "tier": "异动观察",
-      "score": 6.0,
-      "anomaly": "12-17",
-      "pct": 0.69,
-      "turnover": 1.29,
-      "price": 17.58
-    },
-    {
-      "code": "002129",
-      "name": "TCL中环",
-      "boards": [
-        "社保重仓"
-      ],
-      "tier": "异动观察",
-      "score": 6.0,
-      "anomaly": "12-21",
-      "pct": -3.27,
-      "turnover": 2.06,
-      "price": 7.11
+      "pct": -1.83,
+      "turnover": 1.63,
+      "price": 7.52
     }
   ],
   "note": "板块涨跌幅为成分股等权近似；异动放量按成交量倍数计；换手率为当前盘中值。",
