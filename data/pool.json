@@ -159,6 +159,13 @@
      "tier": "异动观察",
      "score": 8.0,
      "price": 8.77
+    },
+    {
+     "date": "2026-12-31",
+     "slot": "盘前名单",
+     "tier": "异动观察",
+     "score": 8.0,
+     "price": 8.78
     }
    ],
    "boards": [
@@ -194,6 +201,13 @@
      "tier": "异动观察",
      "score": 8.0,
      "price": 13.89
+    },
+    {
+     "date": "2026-12-31",
+     "slot": "盘前名单",
+     "tier": "异动观察",
+     "score": 8.0,
+     "price": 13.87
     }
    ],
    "boards": [
@@ -295,6 +309,13 @@
      "tier": "异动观察",
      "score": 7.5,
      "price": 9.98
+    },
+    {
+     "date": "2026-12-31",
+     "slot": "盘前名单",
+     "tier": "异动观察",
+     "score": 8.5,
+     "price": 9.97
     }
    ],
    "boards": [
@@ -801,6 +822,13 @@
      "tier": "异动观察",
      "score": 8.0,
      "price": 14.63
+    },
+    {
+     "date": "2026-12-31",
+     "slot": "盘前名单",
+     "tier": "异动观察",
+     "score": 8.0,
+     "price": 14.6
     }
    ],
    "boards": [
@@ -4349,6 +4377,13 @@
      "tier": "异动观察",
      "score": 6.0,
      "price": 7.11
+    },
+    {
+     "date": "2026-12-31",
+     "slot": "盘前名单",
+     "tier": "异动观察",
+     "score": 6.0,
+     "price": 6.79
     }
    ],
    "boards": [
@@ -4377,6 +4412,13 @@
      "tier": "异动观察",
      "score": 7.5,
      "price": 18.69
+    },
+    {
+     "date": "2026-12-31",
+     "slot": "盘前名单",
+     "tier": "异动观察",
+     "score": 8.5,
+     "price": 18.63
     }
    ],
    "boards": [
@@ -4419,6 +4461,13 @@
      "tier": "突破候选",
      "score": 9.0,
      "price": 18.24
+    },
+    {
+     "date": "2026-12-31",
+     "slot": "盘前名单",
+     "tier": "异动观察",
+     "score": 8.0,
+     "price": 18.21
     }
    ],
    "boards": [
@@ -4440,6 +4489,13 @@
      "tier": "突破候选",
      "score": 8.0,
      "price": 19.03
+    },
+    {
+     "date": "2026-12-31",
+     "slot": "盘前名单",
+     "tier": "异动观察",
+     "score": 7.0,
+     "price": 19.0
     }
    ],
    "boards": [
@@ -4461,6 +4517,13 @@
      "tier": "异动观察",
      "score": 8.0,
      "price": 7.72
+    },
+    {
+     "date": "2026-12-31",
+     "slot": "盘前名单",
+     "tier": "异动观察",
+     "score": 8.5,
+     "price": 7.75
     }
    ],
    "boards": [
@@ -4482,6 +4545,13 @@
      "tier": "异动观察",
      "score": 7.5,
      "price": 7.47
+    },
+    {
+     "date": "2026-12-31",
+     "slot": "盘前名单",
+     "tier": "异动观察",
+     "score": 8.5,
+     "price": 7.48
     }
    ],
    "boards": [
@@ -4503,6 +4573,13 @@
      "tier": "异动观察",
      "score": 7.0,
      "price": 17.13
+    },
+    {
+     "date": "2026-12-31",
+     "slot": "盘前名单",
+     "tier": "异动观察",
+     "score": 7.0,
+     "price": 17.07
     }
    ],
    "boards": [
@@ -4525,6 +4602,13 @@
      "tier": "异动观察",
      "score": 6.5,
      "price": 9.02
+    },
+    {
+     "date": "2026-12-31",
+     "slot": "盘前名单",
+     "tier": "异动观察",
+     "score": 6.5,
+     "price": 9.0
     }
    ],
    "boards": [
@@ -4569,6 +4653,13 @@
      "tier": "",
      "score": 5.5,
      "price": 1.85
+    },
+    {
+     "date": "2026-12-31",
+     "slot": "盘前名单",
+     "tier": "",
+     "score": 5.5,
+     "price": 1.85
     }
    ],
    "boards": [
@@ -4592,6 +4683,13 @@
      "tier": "",
      "score": 5.5,
      "price": 8.92
+    },
+    {
+     "date": "2026-12-31",
+     "slot": "盘前名单",
+     "tier": "",
+     "score": 5.5,
+     "price": 8.9
     }
    ],
    "boards": [
@@ -4662,6 +4760,13 @@
      "tier": "",
      "score": 5.5,
      "price": 3.3
+    },
+    {
+     "date": "2026-12-31",
+     "slot": "盘前名单",
+     "tier": "",
+     "score": 5.5,
+     "price": 3.3
     }
    ],
    "boards": [
@@ -4685,6 +4790,13 @@
      "tier": "",
      "score": 5.5,
      "price": 2.7
+    },
+    {
+     "date": "2026-12-31",
+     "slot": "盘前名单",
+     "tier": "",
+     "score": 5.5,
+     "price": 2.69
     }
    ],
    "boards": [
@@ -4705,6 +4817,13 @@
     {
      "date": "2026-12-30",
      "slot": "尾盘确认",
+     "tier": "",
+     "score": 5.5,
+     "price": 10.39
+    },
+    {
+     "date": "2026-12-31",
+     "slot": "盘前名单",
      "tier": "",
      "score": 5.5,
      "price": 10.39
@@ -4731,6 +4850,13 @@
      "tier": "",
      "score": 5.0,
      "price": 4.49
+    },
+    {
+     "date": "2026-12-31",
+     "slot": "盘前名单",
+     "tier": "",
+     "score": 5.5,
+     "price": 4.49
     }
    ],
    "boards": [
@@ -4755,6 +4881,13 @@
      "tier": "",
      "score": 5.0,
      "price": 5.14
+    },
+    {
+     "date": "2026-12-31",
+     "slot": "盘前名单",
+     "tier": "",
+     "score": 5.0,
+     "price": 5.15
     }
    ],
    "boards": [
@@ -4778,6 +4911,13 @@
      "tier": "",
      "score": 5.0,
      "price": 3.97
+    },
+    {
+     "date": "2026-12-31",
+     "slot": "盘前名单",
+     "tier": "",
+     "score": 5.0,
+     "price": 3.99
     }
    ],
    "boards": [
@@ -4801,10 +4941,176 @@
      "tier": "",
      "score": 5.0,
      "price": 4.73
+    },
+    {
+     "date": "2026-12-31",
+     "slot": "盘前名单",
+     "tier": "",
+     "score": 5.0,
+     "price": 4.68
     }
    ],
    "boards": [
     "交通运输"
+   ],
+   "hits": "A1A2A3C2C3E1E2",
+   "control": "below"
+  },
+  {
+   "code": "002320",
+   "name": "海峡股份",
+   "tier": "异动观察",
+   "score": 7.0,
+   "price0": 5.01,
+   "entry_date": "2026-12-31",
+   "entry_slot": "盘前名单",
+   "seen": [
+    {
+     "date": "2026-12-31",
+     "slot": "盘前名单",
+     "tier": "异动观察",
+     "score": 7.0,
+     "price": 5.01
+    }
+   ],
+   "boards": [
+    "交通运输"
+   ]
+  },
+  {
+   "code": "603777",
+   "name": "来伊份",
+   "tier": "异动观察",
+   "score": 5.5,
+   "price0": 11.89,
+   "entry_date": "2026-12-31",
+   "entry_slot": "盘前名单",
+   "seen": [
+    {
+     "date": "2026-12-31",
+     "slot": "盘前名单",
+     "tier": "",
+     "score": 5.5,
+     "price": 11.89
+    }
+   ],
+   "boards": [
+    "白酒概念"
+   ],
+   "hits": "A3B1B2B3C2E1E2",
+   "control": "below"
+  },
+  {
+   "code": "600010",
+   "name": "包钢股份",
+   "tier": "异动观察",
+   "score": 5.0,
+   "price0": 1.87,
+   "entry_date": "2026-12-31",
+   "entry_slot": "盘前名单",
+   "seen": [
+    {
+     "date": "2026-12-31",
+     "slot": "盘前名单",
+     "tier": "",
+     "score": 5.0,
+     "price": 1.87
+    }
+   ],
+   "boards": [
+    "整体上市"
+   ],
+   "hits": "A1A2A3C1C2C3E2",
+   "control": "below"
+  },
+  {
+   "code": "000951",
+   "name": "中国重汽",
+   "tier": "异动观察",
+   "score": 5.0,
+   "price0": 22.61,
+   "entry_date": "2026-12-31",
+   "entry_slot": "盘前名单",
+   "seen": [
+    {
+     "date": "2026-12-31",
+     "slot": "盘前名单",
+     "tier": "",
+     "score": 5.0,
+     "price": 22.61
+    }
+   ],
+   "boards": [
+    "整体上市"
+   ],
+   "hits": "A2A3C1C2C3D2E1E2",
+   "control": "below"
+  },
+  {
+   "code": "600583",
+   "name": "海油工程",
+   "tier": "异动观察",
+   "score": 5.0,
+   "price0": 7.57,
+   "entry_date": "2026-12-31",
+   "entry_slot": "盘前名单",
+   "seen": [
+    {
+     "date": "2026-12-31",
+     "slot": "盘前名单",
+     "tier": "",
+     "score": 5.0,
+     "price": 7.57
+    }
+   ],
+   "boards": [
+    "社保重仓"
+   ],
+   "hits": "A1A2A3C1C2C3E2",
+   "control": "below"
+  },
+  {
+   "code": "600993",
+   "name": "马应龙",
+   "tier": "异动观察",
+   "score": 5.0,
+   "price0": 27.22,
+   "entry_date": "2026-12-31",
+   "entry_slot": "盘前名单",
+   "seen": [
+    {
+     "date": "2026-12-31",
+     "slot": "盘前名单",
+     "tier": "",
+     "score": 5.0,
+     "price": 27.22
+    }
+   ],
+   "boards": [
+    "社保重仓"
+   ],
+   "hits": "A1A2A3C1C2C3E2",
+   "control": "below"
+  },
+  {
+   "code": "002051",
+   "name": "中工国际",
+   "tier": "异动观察",
+   "score": 5.0,
+   "price0": 7.39,
+   "entry_date": "2026-12-31",
+   "entry_slot": "盘前名单",
+   "seen": [
+    {
+     "date": "2026-12-31",
+     "slot": "盘前名单",
+     "tier": "",
+     "score": 5.0,
+     "price": 7.39
+    }
+   ],
+   "boards": [
+    "社保重仓"
    ],
    "hits": "A1A2A3C2C3E1E2",
    "control": "below"
