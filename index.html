@@ -430,6 +430,14 @@ const RULE_DESC = {
   function cls(v){ return v>0?'up':v<0?'down':''; }
   function fmtAmt(a){ return a>=1e8? (a/1e8).toFixed(1)+'亿' : (a/1e4).toFixed(0)+'万'; }
   async function pool(items, worker, size, onDone){ const out=new Array(items.length); let i=0, done=0; await Promise.all(Array.from({length:Math.min(size,items.length)},async()=>{ while(i<items.length){ const k=i++; try{ out[k]=await worker(items[k],k); }catch(e){ out[k]=null; } done++; if(onDone) onDone(done,items.length);} })); return out; }
+  // 数据取数：优先同源 data/（GitHub Pages 自身可访问），raw.githubusercontent 仅作兜底
+  const RAW_DATA='https://raw.githubusercontent.com/linmiao073/sector-stock-picker/main/data/';
+  async function getData(f){
+    for(const base of ['data/', RAW_DATA]){
+      try{ const r=await fetch(base+f+'?t='+Date.now(),{cache:'no-store'}); if(r.ok) return r; }catch(e){}
+    }
+    return null;
+  }
   async function fetchText(url){ try{ const r=await fetch(url,{cache:'no-store'}); if(!r.ok) throw new Error('HTTP '+r.status); return await r.text(); }catch(e){ throw new Error(/Failed to fetch|NetworkError/.test(e.message)? '网络连接失败' : e.message); } }
   function loadScriptVar(url, varName, gbk){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=url; if(gbk) s.charset='gbk'; const h=setTimeout(()=>rej(new Error('请求超时')),12000);
     s.onload=()=>{ clearTimeout(h); const v=window[varName]; v? res(v): rej(new Error('返回为空')); }; s.onerror=()=>{ clearTimeout(h); rej(new Error('网络错误')); }; document.head.appendChild(s); }); }
@@ -493,7 +501,7 @@ const RULE_DESC = {
   }
   async function getSinaConstituents(node, max){
     if(sectorCache[node]) return sectorCache[node];
-    let all=[]; for(let p=1;p<=3;p++){ const url=`https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?page=${p}&num=100&sort=amount&asc=0&node=${node}`;
+    let all=[]; for(let p=1;p<=4;p++){ const url=`https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?page=${p}&num=100&sort=amount&asc=0&node=${node}`;
       const arr=JSON.parse(await fetchText(url)); if(!Array.isArray(arr)||!arr.length) break; all=all.concat(arr); if(arr.length<100) break; }
     sectorCache[node]=all; return all;
   }
@@ -660,7 +668,7 @@ const RULE_DESC = {
   const todayStr=()=>{ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
   function getExtras(){ try{ const p=JSON.parse(localStorage.getItem(POOL_KEY)||'[]'); return Array.isArray(p)? p:[]; }catch(e){ return []; } }
   async function ensurePool(){ if(POOL) return POOL;
-    let base=null; try{ const r=await fetch('https://raw.githubusercontent.com/linmiao073/sector-stock-picker/main/data/pool.json?t='+Date.now(),{cache:'no-store'}); if(r.ok){ const p=await r.json(); if(p&&p.items&&p.items.length) base=p; } }catch(e){}
+    let base=null; try{ const r=await getData('pool.json'); if(r){ const p=await r.json(); if(p&&p.items&&p.items.length) base=p; } }catch(e){}
     if(!base) base={created:DEFAULT_POOL.created, items:DEFAULT_POOL.items.map(x=>({code:x.code,name:x.name,tier:x.tier,score:x.score,price0:x.price0,entry_date:DEFAULT_POOL.created}))};
     const have={}; base.items.forEach(x=>have[x.code]=1); const ex=getExtras().filter(x=>!have[x.code]);
     const ctrl=base.items.filter(x=>x.control); const main=base.items.filter(x=>!x.control);
@@ -670,7 +678,7 @@ const RULE_DESC = {
     news.forEach(x=>{ if(have[x.code]) return; have[x.code]=1; const it=Object.assign({},x,{entry_date:x.entry_date||todayStr()}); ex.push(it); p.items.push(it); n++; });
     try{ localStorage.setItem(POOL_KEY, JSON.stringify(ex)); }catch(e){} return n; }
   let poolScores={};
-  async function ensureTrack(){ if(TRACK) return TRACK; try{ const r=await fetch('https://raw.githubusercontent.com/linmiao073/sector-stock-picker/main/data/pool_track.json?t='+Date.now(),{cache:'no-store'}); if(r.ok) TRACK=await r.json(); }catch(e){} return TRACK; }
+  async function ensureTrack(){ if(TRACK) return TRACK; try{ const r=await getData('pool_track.json'); if(r) TRACK=await r.json(); }catch(e){} return TRACK; }
   async function renderPool(){
     const p=await ensurePool(); const day=poolDay(p);
     const trk=await ensureTrack();
@@ -705,8 +713,8 @@ const RULE_DESC = {
   let PUSH=null;
   async function loadPush(){
     try{
-      const r=await fetch('https://raw.githubusercontent.com/linmiao073/sector-stock-picker/main/data/latest.json?t='+Date.now(),{cache:'no-store'});
-      if(!r.ok) throw new Error('http '+r.status); const p=await r.json(); if(!p||!p.items||!p.items.length) throw new Error('empty');
+      const r=await getData('latest.json');
+      if(!r) throw new Error('数据未就绪'); const p=await r.json(); if(!p||!p.items||!p.items.length) throw new Error('empty');
       PUSH=p; renderPush();
     }catch(e){ $('pushCard').style.display='none'; }
   }
@@ -738,9 +746,9 @@ const RULE_DESC = {
   async function loadTrack(force){
     if(TRACK && !force){ renderTrack(); return; }
     try{
-      const r=await fetch('https://raw.githubusercontent.com/linmiao073/sector-stock-picker/main/data/pool_track.json?t='+Date.now(),{cache:'no-store'});
-      if(!r.ok) throw new Error('http '+r.status); TRACK=await r.json();
-      try{ const rt=await fetch('https://raw.githubusercontent.com/linmiao073/sector-stock-picker/main/data/themes.json?t='+Date.now(),{cache:'no-store'}); THEMES=rt.ok? await rt.json():null; }catch(e){ THEMES=null; }
+      const r=await getData('pool_track.json');
+      if(!r) throw new Error('数据未就绪'); TRACK=await r.json();
+      try{ const rt=await getData('themes.json'); THEMES=rt? await rt.json():null; }catch(e){ THEMES=null; }
       trackCode=null; $('trackDetail').style.display='none'; $('trackListWrap').style.display='block'; renderTrack();
     }catch(e){ $('trackList').innerHTML='<div class="status err">一周记录加载失败（'+e.message+'），稍后点「刷新」重试</div>'; $('trackSummary').textContent=''; $('trackJudge').textContent=''; $('trackMeta').textContent=''; }
   }
@@ -819,8 +827,8 @@ const RULE_DESC = {
   async function loadValid(force){
     if(VALID&&!force){ renderValid(); return; }
     try{
-      const r=await fetch('https://raw.githubusercontent.com/linmiao073/sector-stock-picker/main/data/validate.json?t='+Date.now(),{cache:'no-store'});
-      if(!r.ok) throw new Error('http '+r.status); VALID=await r.json(); renderValid();
+      const r=await getData('validate.json');
+      if(!r) throw new Error('数据未就绪'); VALID=await r.json(); renderValid();
     }catch(e){ VALID=null; $('vMeta').textContent=''; $('vKpis').innerHTML=''; $('vBody').innerHTML=''; $('vNote').textContent='';
       $('vIntro').innerHTML='<div class="empty">验证统计尚未生成。<br>数据采集已开启：每个交易日 15:10 跟踪记录完成后自动更新（对照组、次日收益、MFE/MAE、基准）。</div>'; $('vBadge').className='badge'; }
   }
