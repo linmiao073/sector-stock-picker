@@ -3,7 +3,7 @@
 输出 data/validate.json 供网页「验证」页签展示。样本 < MIN_N 的格子标 low=True，网页提示「样本少」。
 口径：收益均以记录日收盘为基准（T+1 起算）；超额 = 该组平均次日收益 − 次日中证1000 涨跌（池子以中小盘为主）；同时给出沪深300 作参考。
 """
-import json, os, sys, datetime as dt
+import json, os, re, sys, datetime as dt
 from collections import defaultdict
 
 MIN_N = 30
@@ -11,6 +11,14 @@ VIEWS = ('看多', '中性', '看空')
 GROUPS = [('cand_a', '突破候选'), ('cand_b', '异动观察'), ('ctrl_hot', '对照 · 过热板块候选'), ('ctrl_below', '对照 · 5–6 分落选')]
 RULES = ['D1', 'D2', 'B1', 'B2', 'B3', 'C1', 'C2', 'C3', 'E1', 'E2', 'A1']
 SLOTS = ['盘前名单', '早盘确认', '尾盘确认', '建池', '手动添加']
+
+
+def has_rule(d, rl):
+    """命中规则判定：兼容数组（v2.0）与无分隔字符串（旧数据），避免子串误判。"""
+    h = d.get('hits')
+    if isinstance(h, list):
+        return rl in h
+    return bool(re.search(r'(?<![A-Z0-9])' + rl + r'(?![0-9])', h or ''))
 
 
 def mean(v):
@@ -48,8 +56,10 @@ def build(hist, out):
     bench = hist.get('bench', {})
     stocks = list(hist.get('stocks', {}).values())
     alld = [(st, d) for st in stocks for d in st['daily'] if d.get('judge')]
+    # 统计只用「当日真实记录」，补录行（judge.view == '—'）不参与，避免稀释结论
+    alld = [(st, d) for st, d in alld if d['judge']['view'] != '—']
     recs = [d for _, d in alld]
-    real = [d for _, d in alld if d['judge']['view'] != '—']  # 排除补录行
+    real = recs
 
     def grp(st):
         if st.get('control') == 'hot':
@@ -66,7 +76,7 @@ def build(hist, out):
     # 规则贡献：命中该规则的记录（仅正式候选）
     rules = []
     for rl in RULES:
-        sel = [d for st, d in alld if not st.get('control') and rl in (d.get('hits') or '')]
+        sel = [d for st, d in alld if not st.get('control') and has_rule(d, rl)]
         if sel:
             rules.append(dict(rule=rl, **stat(sel, bench)))
     rules.sort(key=lambda r: (r['avg1'] is None, -(r['avg1'] or 0)))
@@ -107,8 +117,12 @@ def build(hist, out):
         byday.append(dict(date=dday['date'], n=dday['up'] + dday['down'], avg=dday['avg'], up=dday['up'], down=dday['down'], hs300=b, zz1000=z,
                           ex=(round(dday['avg'] - z, 2) if z is not None else None)))
 
+    # 采集进度：每组至少 MIN_N 个「有次日收益」的样本才算够
+    g_n = {g['key']: g['n'] for g in groups}
     samples = dict(cand=sum(1 for st in stocks if not st.get('control')), ctrl=sum(1 for st in stocks if st.get('control')),
-                   records=len(real), fwd1=sum(1 for d in recs if d.get('fwd')), target=MIN_N * 5)
+                   records=len(real), fwd1=sum(1 for d in recs if d.get('fwd') and d['fwd'].get('r1') is not None),
+                   target=MIN_N, groups=g_n,
+                   minGroup=min([v for k, v in g_n.items() if k.startswith('cand')] or [0]))
     outd = dict(updated=dt.datetime.now().strftime('%Y-%m-%d %H:%M'), minN=MIN_N, days=len(hist.get('days', [])), samples=samples,
                 groups=groups, rules=rules, slots=slots, judge=judge, fb=fb, mfe=mfe, byDay=byday,
                 note='收益以记录日收盘为基准、T+1 起算；超额 = 次日收益 − 次日中证1000 涨跌（池子以中小盘为主）；样本少于 %d 的格子标「样本少」，仅供参考。' % MIN_N)

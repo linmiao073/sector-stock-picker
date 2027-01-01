@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-「板块优先选股」备用取数脚本（东方财富妙想连接器不可用时使用）
-数据源：新浪财经（板块列表 / 成分股 / 日K线）。
+「板块优先选股」备用取数脚本（东方财富妙想连接器不可用时使用）v2.0
+数据源：新浪财经（板块列表 / 成分股 / 实时行情）+ 腾讯 ifzq（日 K，前复权），失败回退新浪。
 口径说明：
   - 板块近 5 日 / 近 20 日涨跌幅 = 成交额前 20 只成分股等权平均（近似值）
-  - 个股日K线来自新浪（不含当日），当日 bar 用新浪成分股实时行情补齐
+  - 个股日 K 为前复权；当日 bar 用成分股实时行情补齐，仅当"当日有真实成交"时才补
+  - 盘前（08:45）不补当日 bar：日 K 不含未收盘的当日，实时字段仍是上一交易日值，
+    硬补会复制一根昨日 K 线，导致均线/量比/异动/前高全部错位一天
   - B2「异动日成交额 ≥ 前一日 1.8 倍」用成交量倍数代替
+  - 规则口径与 index.html 的 scoreStock 保持一致（D1 收盘突破、A3 60 日、D2 同口径前高、E2 仅加分）
 用法：python3 tools/scan_fallback.py [slot]   slot ∈ 盘前名单/早盘确认/尾盘确认
 输出：tools/.push_tmp.json（可用 tools/publish_push.py 发布）
 """
@@ -17,7 +20,18 @@ import urllib.request, gzip
 UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
 ROOT = "/home/user/Doubao/chats/38462448743233026/sector-stock-picker-web"
 SINA = "https://vip.stock.finance.sina.com.cn"
-KL = "https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_=/CN_MarketDataService.getKLineData?symbol={S}&scale=240&ma=no&datalen=70"
+KL = "https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_=/CN_MarketDataService.getKLineData?symbol={S}&scale=240&ma=no&datalen=180"
+TX_HOSTS = ["https://ifzq.gtimg.cn", "https://web.ifzq.gtimg.cn", "https://proxy.finance.qq.com/ifzqgtimg"]
+TX_PATH = "/appstock/app/fqkline/get?param={S},day,,,180,qfq"
+
+# 当日是否补 bar：主流程按 slot 与时间设置（盘前不补）
+WITH_TODAY = True
+# 日 K 源：tx=腾讯前复权，sina=新浪不复权（腾讯通道不可用时自动降级，启动时探测一次）
+USE_TX = True
+# 每次每档最多写入股票池的条数
+POOL_CAP = 60
+# 当日数据来源说明（写入推送备注）
+BAR_SOURCE = "当日实时"
 
 
 def get(url, gbk=False, timeout=12):
@@ -65,7 +79,7 @@ def board_list(kind):
 
 def constituents(node):
     allrows = []
-    for p in range(1, 4):
+    for p in range(1, 5):
         url = SINA + f"/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?page={p}&num=100&sort=amount&asc=0&node={node}"
         arr = json.loads(get(url))
         if not isinstance(arr, list) or not arr:
@@ -89,30 +103,65 @@ def sym(code):
     return "sz" + code
 
 
-def kline(code):
-    if code in KCACHE:
-        return KCACHE[code]
+def kline_tx(code):
+    """腾讯前复权日 K → [date, open, high, low, close, vol(股)]；腾讯原始 [date, open, close, high, low, vol(手)]"""
+    s = sym(code)
+    last = None
+    for h in TX_HOSTS:
+        try:
+            j = json.loads(get(h + TX_PATH.replace("{S}", s)))
+            d = j["data"][s]
+            rows = d.get("qfqday") or d.get("day") or []
+            return [[r[0], float(r[1]), float(r[3]), float(r[4]), float(r[2]), float(r[5]) * 100] for r in rows]
+        except Exception as e:  # noqa
+            last = e
+    raise last or RuntimeError("腾讯K线失败")
+
+
+def kline_sina(code):
     txt = get(KL.replace("{S}", sym(code)))
     m = re.search(r"var _=\((.*)\);", txt, re.S)
     rows = []
     if m and m.group(1) and m.group(1) != "null":
         for x in json.loads(m.group(1)):
             rows.append([x["day"], float(x["open"]), float(x["high"]), float(x["low"]), float(x["close"]), float(x["volume"])])
+    return rows
+
+
+def kline(code):
+    if code in KCACHE:
+        return KCACHE[code]
+    rows = None
+    if USE_TX:
+        try:
+            rows = kline_tx(code)
+        except Exception:
+            rows = None
+    if not rows:
+        rows = kline_sina(code)   # 新浪不复权：仅作通道降级，口径差异记入推送备注
     KCACHE[code] = rows
     return rows
 
 
 def kline_with_today(code, s):
-    """s: 新浪成分股实时行（含当日 open/high/low/trade/volume）"""
+    """s: 成分股实时行。
+    WITH_TODAY=True 时用实时行情覆盖/追加当日 bar；False（盘前）时原样返回，最后一条即上一交易日。
+    返回 None 表示数据不可用（停牌、价格异常）。"""
     rows = [r[:] for r in kline(code)]
-    today = dt.date.today().isoformat()
-    price, vol = float(s.get("trade") or 0), float(s.get("volume") or 0)
-    if price <= 0 or vol <= 0:
+    price = float(s.get("trade") or 0)
+    vol = float(s.get("volume") or 0)
+    if price <= 0:
         return None
+    if not WITH_TODAY:
+        return rows
+    if vol <= 0:
+        return None
+    today = dt.date.today().isoformat()
+    bar = [today, float(s.get("open") or price), float(s.get("high") or price), float(s.get("low") or price), price, vol]
     if rows and rows[-1][0] == today:
-        rows[-1] = [today, float(s.get("open") or price), float(s.get("high") or price), float(s.get("low") or price), price, vol]
+        rows[-1] = bar
     else:
-        rows.append([today, float(s.get("open") or price), float(s.get("high") or price), float(s.get("low") or price), price, vol])
+        rows.append(bar)
     return rows
 
 
@@ -152,7 +201,11 @@ def eval_board(b):
 
 
 # ---------- 阶段二 ----------
+W = dict(A1=1, A2=1, A3=1, B1=1, B2=1, B3=1, C1=.5, C2=.5, C3=.5, D1=1.5, D2=.5, E1=.5, E2=.5)
+
+
 def score_stock(s, bname):
+    """与 index.html scoreStock 对齐的 v2.0 打分。返回 (记录, 剔除原因)。"""
     code, name = s["code"], s["name"]
     price, vol = float(s.get("trade") or 0), float(s.get("volume") or 0)
     turn = float(s.get("turnoverratio") or 0)
@@ -161,20 +214,22 @@ def score_stock(s, bname):
         return None, "ST"
     if code[:1] in ("4", "8", "9"):
         return None, "北交所"
-    if price <= 0 or vol <= 0:
+    if price <= 0:
         return None, "停牌"
     k = kline_with_today(code, s)
     if not k or len(k) < 61:
         return None, "上市不足60日/无K线"
+    cl = [r[4] for r in k]; hi = [r[2] for r in k]; lo = [r[3] for r in k]; vo = [r[5] for r in k]; dates = [r[0] for r in k]
+    n = len(cl)
     r20 = ret(k, 20)
     if r20 is None or r20 > 30:
         return None, "近20日涨幅>30%"
-    if float_yi < 20:
+    if float_yi and float_yi < 20:
         return None, "流通<20亿"
-    if not (1 <= turn <= 20):
-        return None, "换手不在1%-20%"
-    cl = [r[4] for r in k]; hi = [r[2] for r in k]; vo = [r[5] for r in k]; dates = [r[0] for r in k]
-    n = len(cl)
+    r60 = ret(k, 60)
+    r120 = ret(k, 120)
+    if r120 is not None and r120 <= -50:
+        return None, "F8 近120日跌幅>50%"
     pc = [(cl[i] / cl[i - 1] - 1) * 100 if cl[i - 1] else 0 for i in range(n)]
     m5 = sum(cl[-5:]) / 5; m10 = sum(cl[-10:]) / 10; m20 = sum(cl[-20:]) / 20
     # B：近 10 日首个 涨幅≥4% 且量≥前日1.8倍 的异动日
@@ -191,14 +246,13 @@ def score_stock(s, bname):
     dd = 0; pk = wc[0]
     for c in wc:
         pk = max(pk, c); dd = max(dd, (pk / c - 1) * 100)
-    r60 = ret(k, 60)
     hit = {}; sc = 0
-    W = dict(A1=1, A2=1, A3=1, B1=1, B2=1, B3=1, C1=.5, C2=.5, C3=.5, D1=1.5, D2=.5, E1=.5, E2=.5)
 
     def h(kk, ok):
         nonlocal sc
         if ok:
             hit[kk] = 1; sc += W[kk]
+
     h("A1", amp <= 8); h("A2", dd <= 8); h("A3", r60 is not None and r60 < 30)
     ratio = 0; ad = ""
     if an >= 0:
@@ -208,40 +262,73 @@ def score_stock(s, bname):
         ratio = vo[an] / vo[an - 1] if vo[an - 1] else 0
         ad = dates[an][5:]
     h("C1", m5 >= m10); h("C2", m10 >= m20 * 0.99); h("C3", cl[-1] >= m5 * 0.98)
+    # D：收盘突破（盘中触及只记 D1t），前高与网页同口径（不含当日）
     prev_high = max(hi[-41:-1]) if n > 41 else max(hi[:-1])
-    h40 = max(hi[-40:])
-    d1 = cl[-1] >= prev_high
-    dist = (h40 / cl[-1] - 1) * 100
+    c = cl[-1]
+    d1 = c >= prev_high
+    d1t = (not d1) and hi[-1] >= prev_high
+    dist = (prev_high / c - 1) * 100
     if d1:
         h("D1", True)
     else:
         h("D2", dist <= 3)
+    # D1c：以突破前的前高为基准，连续 3 日收盘都站在其上（突破已站稳）
+    pre_high3 = max(hi[max(0, n - 43):n - 3]) if n >= 4 else prev_high
+    d1c = bool(d1 and n >= 3 and cl[-2] >= pre_high3 and cl[-3] >= pre_high3)
     wavg = sum(vo[wStart:wEnd + 1]) / len(wc) if wc else 0
     ravg = sum(vo[-3:]) / 3
-    h("E1", wavg and ravg >= wavg * 1.2); h("E2", 1 <= turn <= 20)
+    h("E1", bool(wavg) and ravg >= wavg * 1.2)
+    h("E2", 1 <= turn <= 20)   # 仅加分，不再作为硬过滤
     bhit = ("B1" in hit) or ("B2" in hit)
     tier = ""
     if sc >= 6 and bhit:
         tier = "突破候选" if d1 else "异动观察"
+    sc = min(10.0, sc)
+    pct_t = pc[-1]
+    # ---- v2.0 新增硬过滤 ----
+    avg5v = sum(vo[-6:-1]) / 5 if n > 5 else 0
+    if d1 and avg5v and vo[-1] > avg5v * 1.5 and pct_t < 1:
+        return None, "F6 放量滞涨"
+    if tier == "异动观察" and r120 is not None and r120 >= 120:
+        return None, "F7 近120日涨幅≥120%"
+    # ---- 可执行性标记 ----
+    exec_risk = ""
+    if pct_t >= 9.8:
+        exec_risk = "一字涨停" if hi[-1] == lo[-1] else "涨停收盘·次日难追"
     return {"code": code, "name": name, "tier": tier, "score": round(sc, 1), "anomaly": ad, "ratio": round(ratio, 1),
-            "pct": round(float(s.get("changepercent") or 0), 2), "turnover": round(turn, 2), "price": price, "hits": "".join(sorted(hit))}, None
+            "pct": round(pct_t if not WITH_TODAY else float(s.get("changepercent") or 0), 2),
+            "turnover": round(turn, 2), "price": round(c, 2), "hits": sorted(hit),
+            "d1": d1, "d1t": d1t, "d1c": d1c, "ret120": round(r120, 1) if r120 is not None else None,
+            "prev_high": round(prev_high, 2), "exec_risk": exec_risk}, None
 
 
 def main():
+    global WITH_TODAY, BAR_SOURCE
     slot = sys.argv[1] if len(sys.argv) > 1 else "尾盘确认"
+    now = dt.datetime.now()
+    mins = now.hour * 60 + now.minute
+    WITH_TODAY = (slot != "盘前名单") and mins >= 9 * 60 + 30
+    BAR_SOURCE = "当日实时" if WITH_TODAY else "上一交易日收盘（盘前不补当日 K 线）"
     t0 = time.time()
+    global USE_TX
+    try:
+        probe = kline_tx("000001")
+        USE_TX = bool(probe)
+    except Exception:
+        USE_TX = False
+    print(f"kline source: {'腾讯前复权' if USE_TX else '新浪不复权（腾讯通道不可用）'}", file=sys.stderr)
     hy = board_list("hy"); gn = board_list("gn")
     gn = sorted(gn, key=lambda b: -b["amount"])[:60]
     boards_all = hy + gn
-    print(f"boards: hy={len(hy)} gn={len(gn)}", file=sys.stderr)
-    res = [b for b in pmap(eval_board, boards_all, 10) if b]
+    print(f"boards: hy={len(hy)} gn={len(gn)}  with_today={WITH_TODAY}", file=sys.stderr)
+    res = [b for b in pmap(eval_board, boards_all, 14) if b]
+    amts = sorted(b["amount"] for b in res)
     for b in res:
         r5, r20 = b.get("ret5"), b.get("ret20")
         if r5 is None or r20 is None:
             b["sel"] = False; b["score"] = 0; continue
         s1 = r20 >= 5; s2 = r5 >= -3 and b["ratio"] >= 0.4; s3 = r5 < 15
-        amts = sorted(x["amount"] for x in res)
-        s4 = b["amount"] >= amts[len(amts) // 2]
+        s4 = b["amount"] >= amts[len(amts) // 2] if amts else False
         b["sel"] = s1 and s2 and s3
         b["score"] = int(s1) + int(s2) + int(s3) + int(s4)
     sel = sorted([b for b in res if b["sel"]], key=lambda b: (-b["score"], -(b["ret20"] or 0)))
@@ -249,74 +336,100 @@ def main():
     print(f"selected: {[b['name'] for b in sel]}  hot: {[b['name'] for b in hot]}  ({time.time()-t0:.0f}s)", file=sys.stderr)
 
     # 阶段二
-    seen = {}; scanned = 0; filtered = 0; cands = []
+    seen = {}; scanned = 0; filtered = 0; cands = []; drop = {}
+    # 先把入选板块的日 K 并发拉完（写进 KCACHE），阶段二再顺序打分，否则逐只串行取数会拖到十几分钟
+    for b in sel:
+        pmap(lambda c: kline(c), [s["code"] for s in b["rows"]], 16)
+        print(f"  prefetch {b['name']} {len(b['rows'])} 只 · {time.time()-t0:.0f}s", file=sys.stderr)
     for b in sel:
         for s in b["rows"]:
             scanned += 1
             code = s["code"]
             if code in seen:
-                seen[code]["boards"].append(b["name"]); continue
+                if len(seen[code]["boards"]) < 3 and b["name"] not in seen[code]["boards"]:
+                    seen[code]["boards"].append(b["name"])
+                continue
             r, why = score_stock(s, b["name"])
             if r is None:
-                filtered += 1; continue
+                filtered += 1; drop[why] = drop.get(why, 0) + 1; continue
             r["boards"] = [b["name"]]
             seen[code] = r
             if r["tier"]:
                 cands.append(r)
     scored = len(seen)
-    # 对照组（只记录、不推送、不提醒）：① 硬过滤通过但评分 5–6 分落选的（按分数取前 30）；② 被过热规则排除的前 3 个板块里的候选
-    ctrl_below = sorted([r for r in seen.values() if not r["tier"] and 5 <= r["score"] < 6], key=lambda r: -r["score"])[:30]
+    # 对照组（只记录、不推送、不提醒）：① 硬过滤通过但评分 5 分以上仍未达档的（取前 30）；② 被过热规则排除的板块里的候选
+    ctrl_below = sorted([r for r in seen.values() if not r["tier"] and r["score"] >= 5], key=lambda r: -r["score"])[:30]
     ctrl_hot = []
     for b in hot[:3]:
         for s in b["rows"]:
             r, why = score_stock(s, b["name"])
-            if r and r["tier"]:
+            if r and (r["tier"] or r["score"] >= 5):
                 r["boards"] = [b["name"]]; ctrl_hot.append(r)
     controls = [("below", ctrl_below), ("hot", ctrl_hot)]
-    print(f"control: below={len(ctrl_below)} hot={len(ctrl_hot)}", file=sys.stderr)
-    order = {"突破候选": 0, "异动观察": 1}
+    print(f"control: below={len(ctrl_below)} hot={len(ctrl_hot)}  drop={drop}", file=sys.stderr)
+    # v2.0：异动观察是首选建仓档，排在前面；同档按分数降序
+    order = {"异动观察": 0, "突破候选": 1}
     cands.sort(key=lambda r: (order[r["tier"]], -r["score"]))
     print(f"scanned={scanned} scored={scored} cands={len(cands)} ({time.time()-t0:.0f}s)", file=sys.stderr)
 
-    now = dt.datetime.now().strftime("%Y-%m-%d %H:%M")
     out = {
-        "slot": slot, "time": now, "source": "新浪财经成分股+日K线（妙想连接器备用口径）",
-        "counts": {"boardsTotal": len(boards_all), "boardsHit": len(sel), "stocks": scanned, "scored": scored, "cands": len(cands)},
+        "slot": slot, "time": now.strftime("%Y-%m-%d %H:%M"), "version": "v2.0",
+        "source": "新浪财经成分股 + 腾讯前复权日K（妙想连接器备用口径，腾讯不可用时降级新浪不复权）",
+        "counts": {"boardsTotal": len(boards_all), "boardsHit": len(sel), "stocks": scanned, "scored": scored, "cands": len(cands),
+                   "ctrl": len(ctrl_below) + len(ctrl_hot), "filtered": filtered},
         "boards": [{"name": b["name"], "type": b["type"], "ret5": round(b["ret5"], 2), "ret20": round(b["ret20"], 2), "score": b["score"]} for b in sel],
         "boardsNote": ("被过热规则排除：" + "、".join(f"{b['name']}（近5日 +{b['ret5']:.1f}%）" for b in hot)) if hot else "",
         "items": [{"code": r["code"], "name": r["name"], "boards": r["boards"], "tier": r["tier"], "score": r["score"], "anomaly": r["anomaly"],
-                   "pct": r["pct"], "turnover": r["turnover"], "price": r["price"]} for r in cands],
-        "note": "板块涨跌幅为成分股等权近似；异动放量按成交量倍数计；换手率为当前盘中值。",
+                   "pct": r["pct"], "turnover": r["turnover"], "price": r["price"], "hits": r["hits"],
+                   "d1c": r["d1c"], "exec_risk": r["exec_risk"]} for r in cands],
+        "note": "板块涨跌幅为成分股等权近似；日K为" + ("前复权（腾讯）" if USE_TX else "不复权（新浪，腾讯通道不可用时降级）") + "；异动放量按成交量倍数计；当日数据源：" + BAR_SOURCE + "。",
         "quote": "结果为复盘思路的量化筛选，仅作研究参考，不构成投资建议。",
+        "warnings": [],
     }
     path = ROOT + "/tools/.push_tmp.json"
     json.dump(out, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     # 追加到服务器端跟踪池 data/pool.json（只追加不覆盖，供一周记录与网页股票池使用）
+    # 每次每档最多入库 POOL_CAP 只：池子只做样本跟踪，不追求全量，避免一天几百条把池子撑爆
     try:
         from pool_store import append_pool
-        new, dup = append_pool(out["items"], now[:10], slot)
+        keep = []
+        cnt = {}
+        for r in out["items"]:
+            t = r["tier"]
+            if cnt.get(t, 0) >= POOL_CAP:
+                continue
+            cnt[t] = cnt.get(t, 0) + 1
+            keep.append(r)
+        new, dup = append_pool(keep, now.strftime("%Y-%m-%d"), slot)
         msg = f"pool: 新增 {new} 只 / 已在池 {dup} 只"
         for ck, cl in controls:
             if cl:
-                cn, cd = append_pool(cl, now[:10], slot, control=ck)
+                cn, cd = append_pool(cl, now.strftime("%Y-%m-%d"), slot, control=ck)
                 msg += f" · 对照-{ck} +{cn}"
         print(msg, file=sys.stderr)
     except Exception as e:  # noqa
-        print(f"pool append failed: {e}", file=sys.stderr)
+        warn = "股票池写入失败，本次推送未同步进股票池：%s" % e
+        out["warnings"].append(warn)
+        json.dump(out, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        print("POOL_APPEND_FAILED: " + warn, file=sys.stderr)
     # 文本摘要
-    print(f"\n【{slot} {now}】板块 {len(boards_all)}/{len(sel)} · 个股 {scanned}/{scored} → 候选 {len(cands)}")
+    print(f"\n【{slot} {now:%Y-%m-%d %H:%M}】板块 {len(boards_all)}/{len(sel)} · 个股 {scanned}/{scored} → 候选 {len(cands)}（{BAR_SOURCE}）")
+    for w in out["warnings"]:
+        print("⚠️ " + w)
     print("入选板块：")
     for b in sel:
         print(f"- {b['name']}（{b['type']}）· 近5日 {b['ret5']:+.2f}% · 近20日 {b['ret20']:+.2f}% · 评分 {b['score']}")
     if hot:
         print(out["boardsNote"])
-    for t in ("突破候选", "异动观察"):
+    for t in ("异动观察", "突破候选"):
         g = [r for r in cands if r["tier"] == t]
         print(f"\n{t}（{len(g)}）：")
         if not g:
             print("本档暂无")
         for r in g[:30]:
-            print(f"- {r['code']} {r['name']} · {'/'.join(r['boards'])} · {r['score']} · 异动 {r['anomaly']} · 现价 {r['pct']:+.2f}% · 换手 {r['turnover']}% · 量比 {r['ratio']} · {r['hits']}")
+            tag = "★站稳3日 " if r["d1c"] else ""
+            risk = f" · ⚠️{r['exec_risk']}" if r["exec_risk"] else ""
+            print(f"- {r['code']} {r['name']} · {'/'.join(r['boards'])} · {r['score']} · 异动 {r['anomaly']} · 现价 {r['pct']:+.2f}% · 换手 {r['turnover']}% · 量比 {r['ratio']} · {tag}{''.join(r['hits'])}{risk}")
         if len(g) > 30:
             print(f"共 {len(g)} 只，仅列前 30")
     print("\n" + out["quote"])

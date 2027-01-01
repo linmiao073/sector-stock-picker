@@ -11,6 +11,8 @@ import json, os, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TARGET = os.path.join(ROOT, 'data', 'latest.json')
+# 一次提交的数据文件：推送结果 + 跟踪池 + 跟踪快照 + 验证统计 + 题材聚类，避免网页读到不同版本
+DATA_FILES = ['data/latest.json', 'data/pool.json', 'data/pool_track.json', 'data/validate.json', 'data/themes.json']
 GIT_ID = ['-c', 'user.name=linmiao073', '-c', 'user.email=linmiao073@users.noreply.github.com']
 
 
@@ -33,20 +35,28 @@ def main(src):
     def git(*args):
         return subprocess.run(['git', *GIT_ID, *args], cwd=ROOT, capture_output=True, text=True)
 
-    git('add', 'data/latest.json', 'data/pool.json')
-    st = git('status', '--porcelain', 'data/latest.json', 'data/pool.json')
+    git('add', *DATA_FILES)
+    st = git('status', '--porcelain', *DATA_FILES)
     if not st.stdout.strip():
         print('内容无变化，无需发布')
         return
     r = git('commit', '-m', f"push: {data['slot']} {data['time']} ({len(data['items'])} 只)")
     if r.returncode:
         raise SystemExit('commit 失败: ' + r.stderr.strip())
+    err = ''
     for i in range(3):
+        # 先 rebase 再推，避免其他人/任务先推导致的 non-fast-forward 一直失败
+        git('pull', '--rebase', '--autostash', '--no-edit', 'origin', 'main')
         r = git('push', 'origin', 'main')
         if r.returncode == 0:
             print('已发布到 GitHub Pages：' + data['slot'] + ' ' + data['time'])
+            if data.get('warnings'):
+                print('⚠️ ' + '；'.join(data['warnings']))
             return
-    raise SystemExit('push 失败: ' + r.stderr.strip())
+        err = (r.stderr or '').strip()
+        import time
+        time.sleep(1.5 * (i + 1))
+    raise SystemExit('push 失败（已重试 3 次含 rebase）: ' + err)
 
 
 if __name__ == '__main__':

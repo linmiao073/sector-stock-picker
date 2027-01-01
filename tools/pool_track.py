@@ -86,8 +86,8 @@ def score(code, q):
         anomaly = dates[an][5:]
     h('C1', m5 >= m10); h('C2', m10 >= m20 * 0.99); h('C3', cl[-1] >= m5 * 0.98)
     prev_high = max(hi[-41:-1]) if n > 41 else max(hi[:-1])
-    d1 = cl[-1] >= prev_high
-    dist = (max(hi[-40:]) / cl[-1] - 1) * 100
+    d1 = cl[-1] >= prev_high                     # v2.0：D1 只看收盘，盘中触及不算突破
+    dist = (prev_high / cl[-1] - 1) * 100        # 与网页同口径：前高不含当日
     if d1:
         h('D1', True)
     else:
@@ -95,7 +95,7 @@ def score(code, q):
     wavg = sum(vo[wStart:wEnd + 1]) / len(wc) if wc else 0
     h('E1', wavg and sum(vo[-3:]) / 3 >= wavg * 1.2); h('E2', 1 <= turn <= 20)
     avg5v = sum(vo[-6:-1]) / 5 if n > 5 else 0
-    return dict(score=round(sc, 1), d1=d1, prev_high=round(prev_high, 2), window_low=round(min(lo[wStart:wEnd + 1]), 2),
+    return dict(score=round(min(10.0, sc), 1), d1=d1, prev_high=round(prev_high, 2), window_low=round(min(lo[wStart:wEnd + 1]), 2),
                 anomaly=anomaly, ma5=round(m5, 2), ma10=round(m10, 2), vol_ratio=round(vo[-1] / avg5v, 2) if avg5v else 0,
                 hits=''.join(sorted(hit, key=lambda x: ('ABCDE'.index(x[0]), x))))
 
@@ -181,6 +181,39 @@ def backfill(st, code, today):
 BENCH = {'sh000300': '沪深300', 'sz399006': '创业板指', 'sh000852': '中证1000'}
 
 
+def index_kline(symbol, n=120):
+    """指数日 K（腾讯）→ [date, open, high, low, close, vol]"""
+    path = 'https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=%s,day,,,%d,qfq' % (symbol, n)
+    j = json.loads(get(path))
+    d = j['data'][symbol]
+    return [[r[0], float(r[1]), float(r[3]), float(r[4]), float(r[2]), float(r[5])] for r in (d.get('qfqday') or d.get('day') or [])]
+
+
+def bench_backfill(hist):
+    """补齐缺失交易日的指数基准（用指数日 K 回补），避免「超额」列出现「—」。"""
+    days = [d['date'] for d in hist.get('days', [])]
+    bench = hist.setdefault('bench', {})
+    miss = [d for d in days if not bench.get(d)]
+    if not miss:
+        return 0
+    filled = 0
+    for symbol, name in BENCH.items():
+        try:
+            rows = index_kline(symbol, 160)
+        except Exception:
+            continue
+        m = {}
+        for i, r in enumerate(rows):
+            if i == 0:
+                continue
+            m[r[0]] = dict(name=name, pct=round((r[4] / rows[i - 1][4] - 1) * 100, 2), close=round(r[4], 2))
+        for d in miss:
+            if d in m:
+                bench.setdefault(d, {})[symbol] = m[d]
+                filled += 1
+    return filled
+
+
 def bench_today():
     """当日基准涨跌（腾讯实时）：指数代码 → {name, pct}。"""
     try:
@@ -222,7 +255,7 @@ def fwd_metrics(st, code, today, bar=None):
                         mfe=round((max(x[2] for x in f) / c0 - 1) * 100, 2), mae=round((min(x[3] for x in f) / c0 - 1) * 100, 2))
         if d.get('d1') and d.get('prev_high'):
             f3 = f[:3]
-            if any(x[3] < d['prev_high'] for x in f3):
+            if any(x[4] < d['prev_high'] for x in f3):   # 与网页/回测同口径：收盘跌回前高才算假突破
                 d['fb'] = True
             elif len(f3) >= 3:
                 d['fb'] = False
@@ -377,6 +410,10 @@ def main():
     hist['days'] = [d for d in hist['days'] if d['date'] != today]
     hist['days'].append(dict(date=today, day=day_n, avg=avg, up=up, down=down, judge_today={v: jd[v]['total'] for v in jd}, review_prev=prev))
     hist['days'].sort(key=lambda d: d['date'])
+    try:
+        bench_backfill(hist)
+    except Exception as e:  # noqa
+        print('bench_backfill failed: %s' % e, file=sys.stderr)
     hist['updated'] = now.strftime('%Y-%m-%d %H:%M')
     try:
         import validate_stats

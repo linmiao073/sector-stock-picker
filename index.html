@@ -310,7 +310,10 @@ function scoreStock(rows, quote){
   const ret20 = pct(close[n-1], close[Math.max(0,n-21)]);
   if(ret20 > RULES.ret20Max) r.reasons.push('近20日涨幅 '+ret20.toFixed(1)+'% 过热');
   if(quote && quote.floatMv && quote.floatMv < RULES.floatMvMin) r.reasons.push('流通市值 '+quote.floatMv.toFixed(1)+'亿 过低');
-  r.info.ret20 = ret20; r.info.ret5 = pct(close[n-1], close[Math.max(0,n-6)]); r.info.ret60 = pct(close[n-1], close[0]);
+  r.info.ret20 = ret20; r.info.ret5 = pct(close[n-1], close[Math.max(0,n-6)]);
+  r.info.ret60 = pct(close[n-1], close[Math.max(0,n-61)]);           // 固定 60 个交易日，与推送/回测同口径
+  r.info.ret120 = n>=121 ? pct(close[n-1], close[n-121]) : null;
+  if(r.info.ret120!=null && r.info.ret120 <= -50) r.reasons.push('近120日跌幅 >50%（不博反抽）');
   if(r.reasons.length){ r.info.blocked = true; return r; }
   const hit = (id, ok, text) => { (ok?r.hits:r.miss).push(id); if(ok) r.score += SCORE_W[id]; if(ok && text) r.info[id]=text; };
   // ---- B 组先找异动日（横盘窗口依赖它） ----
@@ -349,13 +352,22 @@ function scoreStock(rows, quote){
   const todayHigh = high[n-1], c = close[n-1];
   const distHigh = pct(priorHigh, c);  // >0 表示收盘仍低于前高
   r.info.priorHigh = priorHigh; r.info.distHigh = distHigh;
-  if(todayHigh >= priorHigh || c >= priorHigh) hit('D1', true, '已突破 '+priorHigh.toFixed(2));
-  else { hit('D1', false); hit('D2', distHigh <= RULES.nearHigh, '距前高 '+distHigh.toFixed(1)+'%'); }
+  const d1 = c >= priorHigh;                                  // v2.0：只认收盘突破，盘中触及不算
+  r.info.d1t = !d1 && todayHigh >= priorHigh;                 // 盘中试压：只记录，不进候选
+  if(d1){
+    hit('D1', true, '收盘突破 '+priorHigh.toFixed(2));
+    const preHigh3 = n>=4? Math.max.apply(null, high.slice(Math.max(0,n-43), n-3)) : priorHigh;
+    r.info.d1c = n>=3 && close[n-2] >= preHigh3 && close[n-3] >= preHigh3;   // 连续 3 日站上突破前的前高
+  } else { hit('D1', false); hit('D2', distHigh <= RULES.nearHigh, '距前高 '+distHigh.toFixed(1)+'%'); }
   // E 组
   const wAvgVol = vol.slice(winStart, winEnd+1).reduce((a,b)=>a+b,0)/(winEnd-winStart+1);
   const recentAvg = vol.slice(-3).reduce((a,b)=>a+b,0)/3;
   hit('E1', recentAvg >= wAvgVol*RULES.e1Mult, '量比横盘期 '+(recentAvg/wAvgVol).toFixed(1)+' 倍');
   hit('E2', quote && quote.turnover>=RULES.turnoverMin && quote.turnover<=RULES.turnoverMax, quote? (+quote.turnover).toFixed(2)+'%':'');
+  const pctToday = pct(close[n-1], close[n-2]);
+  const avg5v0 = vol.slice(Math.max(0,n-6), n-1).reduce((a,b)=>a+b,0)/Math.max(1, Math.min(5, n-1));
+  if(r.hits.includes('D1') && avg5v0>0 && vol[n-1] > avg5v0*1.5 && pctToday < 1) r.reasons.push('F6 放量滞涨（突破日涨幅 <1% 却放量 1.5 倍以上）');
+  if(r.reasons.length){ r.info.blocked = true; return r; }
   // ---- 起爆质量（仅对突破日评估，对应「4 号起爆」） ----
   if(r.hits.includes('D1')){
     const avg5 = vol.slice(n-6, n-1).reduce((a,b)=>a+b,0)/5;
@@ -378,6 +390,12 @@ function scoreStock(rows, quote){
   if(r.score >= 6 && bHit) r.tier = r.hits.includes('D1') ? '突破候选' : '异动观察';
   else if(bHit) r.tier = '观察（分数不足）';
   else r.tier = '未命中异动';
+  // F7：高位翻倍只砍异动观察档（买在突破前的位置太高的，不接）
+  if(r.tier === '异动观察' && r.info.ret120!=null && r.info.ret120 >= 120){
+    r.reasons.push('F7 近 120 日涨幅 ≥120%（高位翻倍）'); r.tier = '剔除'; r.info.blocked = true; return r;
+  }
+  if(r.tier === '异动观察') r.info.entry = '首选档：突破前介入，止损用横盘低点';
+  r.info.execRisk = pctToday >= 9.8 ? (high[n-1]===low[n-1] ? '一字涨停·无法买入' : '涨停收盘·次日难追') : '';
   r.score = Math.min(10, r.score);
   return r;
 }
@@ -388,9 +406,11 @@ const RULE_DESC = {
   A1:'横盘 10–15 日振幅 ≤8%', A2:'横盘期最大回撤 ≤8%', A3:'近 60 日涨幅 <30%',
   B1:'近 10 日出现 ≥4% 中阳线', B2:'异动日成交额 ≥ 前一日 1.8 倍', B3:'异动后回踩未破横盘低点',
   C1:'MA5 ≥ MA10（5 日线在 10 日线上方）', C2:'MA10 ≥ MA20，或 ±1% 内临近金叉', C3:'收盘 ≥ MA5×0.98（贴近 5 日线）',
-  D1:'突破近 40 个交易日阶段高点', D2:'距 40 日高点 ≤3%（临近前高）',
+  D1:'收盘价 ≥ 近 40 日最高价（盘中触及不算）', D2:'距 40 日高点 ≤3%（临近前高）',
+  D1t:'盘中触及前高但收盘未站上（只记录，不进候选）', D1c:'连续 3 日收盘站上前高（已站稳，加仓用）',
   E1:'近 2–3 日成交额 ≥ 横盘均量 1.2 倍', E2:'当日换手率 1%–20%',
-  F1:'ST / *ST / 退市整理，剔除', F2:'停牌或无成交，剔除', F3:'上市不足 60 个交易日，剔除', F4:'近 20 日涨幅 >30%，剔除', F5:'流通市值 <20 亿元，剔除'
+  F1:'ST / *ST / 退市整理，剔除', F2:'停牌或无成交，剔除', F3:'上市不足 60 个交易日，剔除', F4:'近 20 日涨幅 >30%，剔除', F5:'流通市值 <20 亿元，剔除',
+  F6:'突破日涨幅 <1% 却放量 1.5 倍以上（放量滞涨），剔除', F7:'近 120 日涨幅 ≥120%（高位翻倍），异动档剔除', F8:'近 120 日跌幅 >50%，不博反抽'
 };
 </script>
 
@@ -445,7 +465,7 @@ const RULE_DESC = {
   }
 
   // ---------- 数据 ----------
-  async function getKline(code, days){
+  async function getKline(code, days){   // days 需 ≥151：F7/F8 要看近 120 日涨幅
     const key=code+'_'+days; if(klineCache[key] && Date.now()-klineCache[key].t<10*60000) return klineCache[key].rows;
     const path=`/appstock/app/fqkline/get?param=${code},day,,,${days},qfq`;
     const hosts=['https://ifzq.gtimg.cn','https://web.ifzq.gtimg.cn','https://proxy.finance.qq.com/ifzqgtimg'];
@@ -555,7 +575,7 @@ const RULE_DESC = {
     if(stocks.length<per.size) $('scanMeta').textContent=qb.length+' 个板块入选 · 去重后 '+per.size+' 只，按成交额取前 '+stocks.length+' 只';
     // 2) 逐只拉 K 线打分
     prog.innerHTML='<div class="status">已扫描 0 / '+stocks.length+'</div>';
-    const results=await pool(stocks, async st=>{ const c=txCode(st.q.code); if(!c) return null; const rows=await getKline(c,70); const r=scoreStock(rows, st.q); r.boards=st.boards; r.q=st.q; return r; }, 8,
+    const results=await pool(stocks, async st=>{ const c=txCode(st.q.code); if(!c) return null; const rows=await getKline(c,150); const r=scoreStock(rows, st.q); r.boards=st.boards; r.q=st.q; return r; }, 8,
       (d,n)=>{ prog.innerHTML='<div class="status">已扫描 '+d+' / '+n+'</div>'; });
     prog.innerHTML='';
     scanCache={t:Date.now(), results:results.filter(Boolean), boards:qb.map(b=>b.name)}; renderScan(scanCache);
@@ -580,18 +600,18 @@ const RULE_DESC = {
     return `<span class="tag ${c}">${txt}</span>` + (info&&info.q? `<span class="tag ${info.q.grade==='高'?'tier-a':info.q.grade==='中'?'ok':'no'}" title="${info.q.detail}">起爆质量 ${info.q.grade}</span>`:''); }
   function renderResult(r, compact){
     if(r.reasons.length && r.info.blocked) return `<div class="row" style="cursor:default"><div><div class="name">${r.name||r.code} <span class="muted">${r.code}</span>${boardTags(r.boards&&r.boards.length? r.boards:knownBoards(r.code))}</div><div class="meta">剔除：${r.reasons.join('、')}</div></div><div class="tag tier-x">剔除</div></div>`;
-    const i=r.info; const head=`<div class="row" style="cursor:default"><div><div class="name">${r.name} <span class="muted">${r.code}</span> ${tierTag(r.tier,i)}${boardTags(r.boards&&r.boards.length? r.boards:knownBoards(r.code))}</div>
+    const i=r.info; const head=`<div class="row" style="cursor:default"><div><div class="name">${r.name} <span class="muted">${r.code}</span> ${tierTag(r.tier,i)}${i.d1c? '<span class="tag tier-a" title="连续 3 日收盘站上前高，只用于加仓">已站稳3日</span>':''}${i.execRisk? '<span class="tag tier-x">'+i.execRisk+'</span>':''}${boardTags(r.boards&&r.boards.length? r.boards:knownBoards(r.code))}</div>
       <div class="meta">5日 ${fmtPct(i.ret5)} · 20日 ${fmtPct(i.ret20)} · 60日 ${fmtPct(i.ret60)} · 换手 ${i.E2||'—'} ${i.anomalyDate? '· 异动日 '+i.anomalyDate:''}</div></div><div class="score">${r.score.toFixed(1)}</div></div>`;
     if(compact) return head;
     const li=id=>{ const ok=r.hits.includes(id); return `<li title="${RULE_DESC[id]||''}"><span class="k">${id}</span>${ok? (i[id]||'命中') : '<span class="muted">未命中</span>'}</li>`; };
     return `<div class="card" style="background:var(--card2)">${head}
-      <div class="detail"><div class="muted" style="margin:6px 0 2px">横盘窗口 ${i.window||''} · 均线 MA5/MA10/MA20 = ${(i.ma||[]).join(' / ')} · 前高 ${i.priorHigh? i.priorHigh.toFixed(2):'—'}（${i.distHigh>0? '收盘距前高 '+i.distHigh.toFixed(1)+'%':'已越过前高'}）</div>
+      <div class="detail"><div class="muted" style="margin:6px 0 2px">横盘窗口 ${i.window||''} · 均线 MA5/MA10/MA20 = ${(i.ma||[]).join(' / ')} · 前高 ${i.priorHigh? i.priorHigh.toFixed(2):'—'}（${i.distHigh>0? '收盘距前高 '+i.distHigh.toFixed(1)+'%'+(i.d1t? '，今日盘中曾试压':'') :'已越过前高'}）</div>
       <ul style="padding-left:18px;line-height:1.8">${['A1','A2','A3','B1','B2','B3','C1','C2','C3','D1','D2','E1','E2'].map(li).join('')}</ul>
       ${i.q? `<div class="notice" style="padding-top:6px;border-top:1px solid var(--line);margin-top:6px">起爆质量 ${i.q.grade}（${i.q.n}/4）：${i.q.detail}${i.breakoutFail? '。注意：突破日收在开盘价下方或收盘偏弱，警惕假突破，跌破突破位即离场。':'。'}</div>`:''}</div></div>`;
   }
   async function checkOne(code){
     const c=txCode(code); if(!c) throw new Error('代码格式不正确');
-    const [rows, quotes]=await Promise.all([getKline(c,70), getQuotes([c])]);
+    const [rows, quotes]=await Promise.all([getKline(c,150), getQuotes([c])]);
     return scoreStock(rows, quotes[code]);
   }
   async function runCheck(){
@@ -692,11 +712,12 @@ const RULE_DESC = {
   }
   function renderPush(){
     const p=PUSH; $('pushCard').style.display='block'; const c=p.counts||{};
-    $('pushMeta').textContent=p.slot+' · '+p.time+(c.boardsHit? ' · 板块 '+c.boardsHit+'/'+c.boardsTotal+' · 候选 '+p.items.length:' · 候选 '+p.items.length);
+    $('pushMeta').textContent=(p.version? p.version+' · ':'')+p.slot+' · '+p.time+(c.boardsHit? ' · 板块 '+c.boardsHit+'/'+c.boardsTotal+' · 候选 '+p.items.length:' · 候选 '+p.items.length)+(c.ctrl? ' · 对照 '+c.ctrl:'')+(p.warnings&&p.warnings.length? ' · ⚠️写入告警':'');
+    if(p.warnings&&p.warnings.length) setTimeout(()=>toast(p.warnings.join('；')),300);
     $('pushBoards').textContent='入选板块：'+(p.boards||[]).map(b=>b.name+'（'+b.type+' '+(b.ret5>=0?'+':'')+(+b.ret5).toFixed(2)+'% · '+(+b.score).toFixed(0)+'分）').join('、')+(p.boardsNote? '。'+p.boardsNote:'');
     const order=t=>t==='突破候选'?0:1; const items=p.items.slice().sort((a,b)=>order(a.tier)-order(b.tier)||b.score-a.score);
     $('pushOut').innerHTML=['突破候选','异动观察'].map(t=>{ const g=items.filter(x=>x.tier===t);
-      return '<h3 style="margin-top:10px">'+t+' <span class="muted">'+g.length+' 只</span></h3>'+(g.length? g.map(x=>`<div class="row" data-code="${x.code}" style="cursor:pointer"><div><div class="name">${x.name} <span class="muted">${x.code}</span> <span class="tag ${t==='突破候选'?'tier-a':'tier-b'}">${t==='异动观察'?'异动观察 · 等 4 号突破':t} ${(+x.score).toFixed(1)}</span></div><div class="meta">${(x.boards||[]).join(' / ')} · 异动日 ${x.anomaly||'—'}${x.note? ' · '+x.note:''}${x.pct!=null? ' · 现价 '+fmtPct(x.pct)+' · 换手 '+x.turnover+'%':''}</div></div></div>`).join('') : '<div class="empty">本档暂无</div>'); }).join('')
+      return '<h3 style="margin-top:10px">'+t+' <span class="muted">'+g.length+' 只</span></h3>'+(g.length? g.map(x=>`<div class="row" data-code="${x.code}" style="cursor:pointer"><div><div class="name">${x.name} <span class="muted">${x.code}</span> <span class="tag ${t==='突破候选'?'tier-a':'tier-b'}">${t==='异动观察'?'异动观察 · 等 4 号突破':t} ${(+x.score).toFixed(1)}</span></div><div class="meta">${(x.boards||[]).join(' / ')} · 异动日 ${x.anomaly||'—'}${x.note? ' · '+x.note:''}${x.pct!=null? ' · 现价 '+fmtPct(x.pct)+' · 换手 '+x.turnover+'%':''}${x.d1c? ' · ★已站稳3日':''}${x.exec_risk? ' · ⚠️'+x.exec_risk:''}</div></div></div>`).join('') : '<div class="empty">本档暂无</div>'); }).join('')
       +(p.note? '<div class="notice">'+p.note+'</div>':'')+'<div class="notice">'+(p.quote||'仅作研究参考，不构成投资建议。')+'</div>';
     $('pushOut').querySelectorAll('[data-code]').forEach(el=>el.addEventListener('click',()=>{ $('codeInput').value=el.dataset.code; switchView('check'); runCheck(); }));
   }
@@ -811,8 +832,9 @@ const RULE_DESC = {
     const win1=tot? cand.reduce((a,g)=>a+(g.win1||0)*g.n,0)/tot : null; const ex1=tot? cand.reduce((a,g)=>a+(g.ex1||0)*g.n,0)/tot : null;
     const bull=v.judge.find(j=>j.view==='看多'); const bR=bull? bull.hit+bull.miss+bull.dev:0; const bRate=bR? Math.round(100*bull.hit/bR):null;
     $('vMeta').textContent='更新 '+(v.updated||'').slice(5)+' · 已记录 '+v.days+' 个交易日 · 最少样本 '+v.minN;
-    const prog=Math.min(100,Math.round(100*S.fwd1/S.target));
-    $('vIntro').innerHTML='采集进度：已有次日数据的记录 <b>'+S.fwd1+'</b> / 目标 '+S.target+'（约 4 周）<div class="bar"><i style="width:'+prog+'%"></i></div>池内 '+S.cand+' 只 · 对照组 '+S.ctrl+' 只 · 有效判断 '+S.records+' 条。标注「样本少」的格子仅供参考，不作结论。';
+    const gmin=(S.minGroup!=null? S.minGroup : (S.groups? Math.min.apply(null, Object.values(S.groups)) : 0));
+    const prog=Math.min(100,Math.round(100*gmin/(S.target||30)));
+    $('vIntro').innerHTML='采集进度：最小分组样本 <b>'+gmin+'</b> / 每组目标 '+(S.target||30)+' 条<div class="bar"><i style="width:'+prog+'%"></i></div>累计有次日收益 '+S.fwd1+' 条 · 池内 '+S.cand+' 只 · 对照组 '+S.ctrl+' 只 · 有效判断 '+S.records+' 条。标注「样本少」的格子仅供参考，不作结论。';
     $('vKpis').innerHTML=[
       ['候选次日平均', pctv(avg1), '同期中证1000 超额 '+(ex1==null?'—':pctv(ex1))+'（样本 '+tot+'）', tot],
       ['候选次日胜率', win1==null?'—':win1.toFixed(1)+'%', '次日上涨的记录占比', tot],

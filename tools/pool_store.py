@@ -47,7 +47,8 @@ def append_pool(items, date=None, slot=None, note=None, control=None):
         rec = {"code": code, "name": it['name'], "tier": it.get('tier') or '异动观察', "score": it.get('score') or 0,
                "price0": it.get('price') or it.get('price0') or 0, "entry_date": date, "entry_slot": slot, "seen": [seen]}
         if it.get('boards'):
-            rec['boards'] = it['boards'] if isinstance(it['boards'], list) else [it['boards']]
+            bs = it['boards'] if isinstance(it['boards'], list) else [it['boards']]
+            rec['boards'] = [b for b in bs if b][:3]   # 板块标签最多留 3 个，与网页展示一致
         if it.get('hits'):
             rec['hits'] = it['hits']
         if control:
