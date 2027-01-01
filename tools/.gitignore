@@ -1,2 +1,5 @@
 .alert_state.json
 .push_tmp.json
+.bt_bars.json.gz
+.bt_result.json
+.bt_index.json.gz
