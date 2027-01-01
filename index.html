@@ -382,6 +382,16 @@ function scoreStock(rows, quote){
   return r;
 }
 const SCORE_W = { A1:1,A2:1,A3:1, B1:1,B2:1,B3:1, C1:.5,C2:.5,C3:.5, D1:1.5,D2:.5, E1:.5,E2:.5 };
+// 规则编号 → 一句话含义（验证页「规则贡献」、个股「规则体检」共用）
+const RULE_DESC = {
+  S1:'板块近 20 日涨幅 ≥5%（有行情基础）', S2:'板块近 5 日 ≥−3% 且上涨家数 ≥40%（未退潮）', S3:'板块近 5 日涨幅 <15%（未过热）', S4:'板块成交额/换手居中上游（可选）',
+  A1:'横盘 10–15 日振幅 ≤8%', A2:'横盘期最大回撤 ≤8%', A3:'近 60 日涨幅 <30%',
+  B1:'近 10 日出现 ≥4% 中阳线', B2:'异动日成交额 ≥ 前一日 1.8 倍', B3:'异动后回踩未破横盘低点',
+  C1:'MA5 ≥ MA10（5 日线在 10 日线上方）', C2:'MA10 ≥ MA20，或 ±1% 内临近金叉', C3:'收盘 ≥ MA5×0.98（贴近 5 日线）',
+  D1:'突破近 40 个交易日阶段高点', D2:'距 40 日高点 ≤3%（临近前高）',
+  E1:'近 2–3 日成交额 ≥ 横盘均量 1.2 倍', E2:'当日换手率 1%–20%',
+  F1:'ST / *ST / 退市整理，剔除', F2:'停牌或无成交，剔除', F3:'上市不足 60 个交易日，剔除', F4:'近 20 日涨幅 >30%，剔除', F5:'流通市值 <20 亿元，剔除'
+};
 </script>
 
 
@@ -573,7 +583,7 @@ const SCORE_W = { A1:1,A2:1,A3:1, B1:1,B2:1,B3:1, C1:.5,C2:.5,C3:.5, D1:1.5,D2:.
     const i=r.info; const head=`<div class="row" style="cursor:default"><div><div class="name">${r.name} <span class="muted">${r.code}</span> ${tierTag(r.tier,i)}${boardTags(r.boards&&r.boards.length? r.boards:knownBoards(r.code))}</div>
       <div class="meta">5日 ${fmtPct(i.ret5)} · 20日 ${fmtPct(i.ret20)} · 60日 ${fmtPct(i.ret60)} · 换手 ${i.E2||'—'} ${i.anomalyDate? '· 异动日 '+i.anomalyDate:''}</div></div><div class="score">${r.score.toFixed(1)}</div></div>`;
     if(compact) return head;
-    const li=id=>{ const ok=r.hits.includes(id); return `<li><span class="k">${id}</span>${ok? (i[id]||'命中') : '<span class="muted">未命中</span>'}</li>`; };
+    const li=id=>{ const ok=r.hits.includes(id); return `<li title="${RULE_DESC[id]||''}"><span class="k">${id}</span>${ok? (i[id]||'命中') : '<span class="muted">未命中</span>'}</li>`; };
     return `<div class="card" style="background:var(--card2)">${head}
       <div class="detail"><div class="muted" style="margin:6px 0 2px">横盘窗口 ${i.window||''} · 均线 MA5/MA10/MA20 = ${(i.ma||[]).join(' / ')} · 前高 ${i.priorHigh? i.priorHigh.toFixed(2):'—'}（${i.distHigh>0? '收盘距前高 '+i.distHigh.toFixed(1)+'%':'已越过前高'}）</div>
       <ul style="padding-left:18px;line-height:1.8">${['A1','A2','A3','B1','B2','B3','C1','C2','C3','D1','D2','E1','E2'].map(li).join('')}</ul>
@@ -793,7 +803,7 @@ const SCORE_W = { A1:1,A2:1,A3:1, B1:1,B2:1,B3:1, C1:.5,C2:.5,C3:.5, D1:1.5,D2:.
     }catch(e){ VALID=null; $('vMeta').textContent=''; $('vKpis').innerHTML=''; $('vBody').innerHTML=''; $('vNote').textContent='';
       $('vIntro').innerHTML='<div class="empty">验证统计尚未生成。<br>数据采集已开启：每个交易日 15:10 跟踪记录完成后自动更新（对照组、次日收益、MFE/MAE、基准）。</div>'; $('vBadge').className='badge'; }
   }
-  const pctv=(v,u)=> v==null? '—' : (v>0?'+':'')+v+(u||'%');
+  const pctv=(v,u)=> v==null? '—' : (v>0?'+':'')+Math.round(v*100)/100+(u||'%');
   const lowMark=n=> (n>0&&n<(VALID?VALID.minN:30))? ' class="low"':'';
   function renderValid(){
     const v=VALID; if(!v) return; const S=v.samples; const cand=v.groups.filter(g=>g.key.startsWith('cand'));
@@ -812,19 +822,22 @@ const SCORE_W = { A1:1,A2:1,A3:1, B1:1,B2:1,B3:1, C1:.5,C2:.5,C3:.5, D1:1.5,D2:.
     const tbl=(head,rows)=>'<div class="tk-wrap"><table class="tk"><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
     const td=(val,n,u)=>'<td'+(lowMark(n))+'>'+(val==null?'—':(typeof val==='number'? pctv(val,u):val))+'</td>';
     const gRow=g=>'<tr><td class="l">'+g.label+'</td><td'+(lowMark(g.n))+'>'+g.n+'</td>'+td(g.avg1,g.n)+td(g.win1==null?null:g.win1,g.n)+td(g.avg3,g.n3)+td(g.ex1,g.n)+'</tr>';
-    const ruleRows=v.rules.filter(r=>r.n>0).map(r=>'<tr><td class="l">'+r.rule+'</td><td'+(lowMark(r.n))+'>'+r.n+'</td>'+td(r.avg1,r.n)+td(r.win1==null?null:r.win1,r.n)+td(r.avg3,r.n3)+td(r.ex1,r.n)+'</tr>').join('')||'<tr><td colspan="6" class="l muted">暂无</td></tr>';
+    const ruleCell=c=>'<td class="l"><b>'+c+'</b>'+(RULE_DESC[c]? ' <span class="muted" style="font-size:12px">'+RULE_DESC[c]+'</span>':'')+'</td>';
+    const ruleRows=v.rules.filter(r=>r.n>0).map(r=>'<tr>'+ruleCell(r.rule)+'<td'+(lowMark(r.n))+'>'+r.n+'</td>'+td(r.avg1,r.n)+td(r.win1==null?null:r.win1,r.n)+td(r.avg3,r.n3)+td(r.ex1,r.n)+'</tr>').join('')||'<tr><td colspan="6" class="l muted">暂无</td></tr>';
     const slotRows=v.slots.filter(r=>r.n>0).map(r=>'<tr><td class="l">'+r.slot+'</td><td'+(lowMark(r.n))+'>'+r.n+'</td>'+td(r.avg1,r.n)+td(r.win1==null?null:r.win1,r.n)+td(r.avg3,r.n3)+td(r.ex1,r.n)+'</tr>').join('')||'<tr><td colspan="6" class="l muted">暂无</td></tr>';
-    const jRows=v.judge.map(j=>{ const n=j.hit+j.miss+j.dev; return '<tr><td class="l"><span class="tag '+(VIEW_CLS[j.view]||'')+'">'+j.view+'</span></td><td>'+j.n+'</td><td'+(lowMark(n))+'>'+n+'</td><td>'+j.hit+'</td><td>'+j.miss+'</td><td>'+j.dev+'</td>'+(lowMark(n))+'><td>'+(n? Math.round(100*j.hit/n)+'%':'—')+'</td>'+td(j.avg_next,n)+'</tr>'; }).join('');
+    const jRows=v.judge.map(j=>{ const n=j.hit+j.miss+j.dev; return '<tr><td class="l"><span class="tag '+(VIEW_CLS[j.view]||'')+'">'+j.view+'</span></td><td>'+j.n+'</td><td'+(lowMark(n))+'>'+n+'</td><td>'+j.hit+'</td><td>'+j.miss+'</td><td>'+j.dev+'</td><td'+(lowMark(n))+'>'+(n? Math.round(100*j.hit/n)+'%':'—')+'</td>'+td(j.avg_next,n)+'</tr>'; }).join('');
     const m=v.mfe; const mfe='<div class="vsec"><h4>看多单 5 日 最大有利 / 不利偏移（用于校准止盈止损）</h4><span class="muted">从买入次日起 5 个交易日内：最高价相对买入收盘的最大涨幅（MFE）、最低价的最大跌幅（MAE）。</span>'
       +tbl(['已满 5 日样本','MFE 中位数','MAE 中位数','触及 −3% 止损比例','触及 +5% 止盈比例'],[['<td'+(lowMark(m.n5))+'>'+(m.low&&m.n5? m.n5+'（样本少）':m.n5)+'</td>','<td'+(lowMark(m.n5))+'>'+pctv(m.med_mfe)+'</td>','<td'+(lowMark(m.n5))+'>'+pctv(m.med_mae)+'</td>','<td'+(lowMark(m.n5))+'>'+(m.stop3==null?'—':m.stop3+'%')+'</td>','<td'+(lowMark(m.n5))+'>'+(m.tp5==null?'—':m.tp5+'%')+'</td>'].join('')].map(r=>'<tr>'+r+'</tr>').join(''))+'</div>';
     const dayRows=v.byDay.slice().reverse().map(d=>'<tr><td class="l">'+d.date.slice(5)+'</td><td>'+d.n+'</td><td>'+d.up+' / '+d.down+'</td>'+td(d.avg)+td(d.zz1000)+td(d.hs300)+td(d.ex)+'</tr>').join('');
     $('vBody').innerHTML=
       '<div class="vsec"><h4>对照组对比：规则选出来的，比没选出来的强吗？</h4><span class="muted">对照组 = 被过热规则排除的板块里的候选、评分 5–6 分落选股；只记录不推送。看「次日超额」是否稳定为正。</span>'+tbl(['组别','样本','次日平均%','次日胜率%','3日平均%','次日超额%'],v.groups.map(gRow))+'</div>'
-      +'<div class="vcols"><div class="card vsec"><h4>规则贡献：命中该规则的正式候选</h4><span class="muted">按记录日命中的规则分层，看哪条规则对次日收益有区分度。</span>'+tbl(['规则','样本','次日平均%','次日胜率%','3日平均%','次日超额%'],ruleRows)+'</div>'
-      +'<div class="card vsec"><h4>分时段：入池时所在的推送</h4><span class="muted">盘前 / 早盘 / 尾盘三档名单的质量对比。</span>'+tbl(['时段','样本','次日平均%','次日胜率%','3日平均%','次日超额%'],slotRows)+'</div></div>'
+      +'<div class="vsec"><h4>规则贡献：命中该规则的正式候选</h4><span class="muted">按记录日命中的规则分层，看哪条规则对次日收益有区分度；规则含义见编号后的小字，阈值见规则文档 rules.md。</span>'+tbl(['规则 / 含义','样本','次日平均%','次日胜率%','3日平均%','次日超额%'],ruleRows)+'</div>'
+      +'<div class="vsec"><h4>分时段：入池时所在的推送</h4><span class="muted">盘前 / 早盘 / 尾盘三档名单的质量对比。</span>'+tbl(['时段','样本','次日平均%','次日胜率%','3日平均%','次日超额%'],slotRows)+'</div>'
       +'<div class="vsec"><h4>判断校准：看多 / 中性 / 看空 的次日验证</h4><span class="muted">命中 = 看多次日≥+1%、看空次日≤−1%、中性次日波动<2%；失误 = 方向相反；偏差 = 介于两者之间。</span>'+tbl(['判断','记录','已复盘','命中','失误','偏差','命中率','平均次日%'],jRows)+'</div>'
       +mfe
       +'<div class="vsec"><h4>按日：池子平均 vs 基准</h4><span class="muted">池子平均涨跌（含入池以来口径为当日涨跌）对照中证1000 / 沪深300 当日涨跌。</span>'+tbl(['日期','只数','涨 / 跌','池子平均%','中证1000%','沪深300%','超额%'],dayRows)+'</div>';
+    // 清掉渲染后残留在表格容器里的游离标点文本节点（如 ">>>"、",,,"），避免脏字
+    document.querySelectorAll('#vBody .tk-wrap').forEach(w=>{ [...w.childNodes].forEach(n=>{ if(n.nodeType===3 && !/[\w\u4e00-\u9fa5]/.test(n.textContent)) n.remove(); }); });
     $('vNote').textContent=v.note||'';
     $('vBadge').textContent=S.fwd1; $('vBadge').className='badge'+(S.fwd1?' show':'');
   }
