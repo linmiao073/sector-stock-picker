@@ -412,6 +412,75 @@ const RULE_DESC = {
   F1:'ST / *ST / 退市整理，剔除', F2:'停牌或无成交，剔除', F3:'上市不足 60 个交易日，剔除', F4:'近 20 日涨幅 >30%，剔除', F5:'流通市值 <20 亿元，剔除',
   F6:'突破日涨幅 <1% 却放量 1.5 倍以上（放量滞涨），剔除', F7:'近 120 日涨幅 ≥120%（高位翻倍），异动档剔除', F8:'近 120 日跌幅 >50%，不博反抽'
 };
+
+// 季节标签：只做标注，不进打分。实测口径＝2024-01~2026-12 新浪行业板块（成交额前 400 成分）等权月度收益
+// dir: ok 偏多 / warn 逆风 / no 传言不成立 / flat 无行业层面证据
+const SEASON = {
+  1:{dir:'no',   label:'1月·消费不灵', boards:['酿酒行业','食品行业','商业百货','家电行业','酒店旅游'],
+     short:'1月消费并未偏强（酿酒 −2.8% vs 其他月 −0.9%）',
+     note:'春节效应在盘面上没兑现：2025、2026 两个 1 月，酿酒 −2.8%、商业百货 −1.9%，都弱于该行业其他月份；只有家电 +2.2% 略强。1 月样本仅 2 年。'},
+  2:{dir:'ok',   label:'2月·农业偏多', boards:['农林牧渔','农药化肥'],
+     short:'2月农业偏多（农林牧渔 +4.6% vs 其他月 +0.3%）',
+     note:'一号文件窗口，近 3 年 2 月农林牧渔 3/3 年为正（+11.1 / +2.0 / +0.8），农药化肥同步偏强；2024 年主升在第 6–10 个交易日，右侧能吃到。'},
+  3:{dir:'no',   label:'3月·两会无行业证据', boards:['建筑建材','水泥行业','机械行业','房地产'],
+     short:'3月政策驱动的基建并未偏强（建筑建材 −1.0% vs 其他月 +0.9%）',
+     note:'两会定调是个股与题材逻辑，行业层面近 3 年 3 月基建、机械、地产全部弱于自身其他月份（2026-03 机械 −11.1%），不宜按月埋伏。'},
+  4:{dir:'flat', label:'4月·业绩个股逻辑', boards:[],
+     short:'4月年报季是个股业绩逻辑，行业层面无稳定信号',
+     note:'年报＋一季报是公司层面事件，无法用行业均值验证；本系统覆盖不到业绩超预期，只按形态选，4 月不要指望季节加成。'},
+  5:{dir:'ok',   label:'5月·电力偏多', boards:['电力行业','发电设备'],
+     short:'5月电力最强（电力 +7.7% vs 其他月 +0.5%）',
+     note:'迎峰度夏预期，近 3 年 5 月电力 3/3 年为正（+6.8 / +3.0 / +13.2）。但涨幅集中在前 5 个交易日（占全月 57%–106%），系统 5 日动量筛出来时已过最佳段，别追高。'},
+  6:{dir:'warn', label:'6月·电力兑现月', boards:['电力行业','煤炭行业'],
+     short:'6月是电力/煤炭的兑现月（电力 −8.7% vs 其他月 +2.0%）',
+     note:'5 月炒完就走：近 3 年 6 月电力 3/3 年为负（−7.9 / −1.0 / −17.3），煤炭 −7.1%。这条当风控用，不是买点。'},
+  7:{dir:'flat', label:'7月·无稳定信号', boards:[],
+     short:'7月没有可验证的行业季节信号',
+     note:'近 3 年 7 月行业排序年际相关约 0，谈不上规律。'},
+  8:{dir:'ok',   label:'8月·科技偏多', boards:['电子器件','电子信息','传媒娱乐'],
+     short:'8月科技偏多（电子器件 +7.8% vs 其他月 +1.4%）',
+     note:'新机发布密集期，近 3 年 8 月电子器件 +0.4 / +12.7 / +10.4，2026 年前 5 个交易日已占全月 73%，偏晚但仍有肉。'},
+  9:{dir:'ok',   label:'9月·保供偏多(衰减)', boards:['供水供气','煤炭行业','石油行业'],
+     short:'9月能源保供偏多但在衰减（供水供气 +4.3% vs 其他月 +0.1%）',
+     note:'近 3 年 9 月供水供气 +10.5 / +3.2 / −0.7、煤炭 +15.3 / +1.1 / −5.7，2026 年已转负，力度在减弱。'},
+  10:{dir:'flat', label:'10月·无稳定信号', boards:[],
+     short:'10月无稳定行业信号（2024 年 10 月单月数据被 9·24 行情扭曲）',
+     note:'样本里 10 月突破候选次日 −3.96% 基本由 2024-10 一次事件贡献，不能当月份规律。'},
+  11:{dir:'flat', label:'11月·排序唯一较稳', boards:[],
+     short:'11月是全年第 1 个排序较稳的月份，但幅度小',
+     note:'近 3 年 11 月行业排序年际相关 +0.39，是 12 个月里最高的，但仍不足以当信号；同期突破档 5 日 −1.10%。'},
+  12:{dir:'warn', label:'12月·小盘逆风', boards:[],
+     short:'12月机构排名把钱挪去权重，微盘被杀（小市值20% −4.2% vs 其他月 +0.63%）',
+     note:'近 3 年 12 月小市值 20% 组 −4.2%、大市值 20% 组 +2.5%，与“妖股造龙”的说法相反；微盘、连板小票在这一档要降预期。'}
+};
+// 相关概念板块：按行业实测结论外推，本身未单独实测（标签会注明「外推」）
+const SEASON_ALIAS = {
+  1:['白酒概念','婴童概念','奢侈品'],
+  2:['生态农业','生物育种','土地流转','乡村振兴','猪肉','鸡肉','水产品'],
+  3:['水利建设','雄安新区','京津冀'],
+  5:['智能电网'],
+  6:['智能电网'],
+  8:['苹果概念','华为概念','小米概念','无线耳机','触摸屏'],
+  9:['页岩气','可燃冰']
+};
+function seasonOf(name){
+  const m = new Date().getMonth()+1, cur = SEASON[m]; if(!cur) return null;
+  if((cur.boards||[]).includes(name)) return {s:cur, own:true};
+  if((SEASON_ALIAS[m]||[]).includes(name)) return {s:cur, own:false};
+  return null;
+}
+function seasonChip(name, long){
+  const r = seasonOf(name); if(!r) return '';
+  const s = r.s, color = s.dir==='ok'? 'ok' : s.dir==='warn'? 'no' : '';
+  const tip = s.note + (r.own? '' : '（该概念板块为行业结论的外推，未单独实测）');
+  return `<span class="tag ${color}" title="${tip}">${long? s.label : (new Date().getMonth()+1)+'月季节'+(r.own?'':'·外推')}</span>`;
+}
+function seasonHintText(){
+  const s = SEASON[new Date().getMonth()+1]; if(!s) return '';
+  const color = s.dir==='ok'? 'ok' : s.dir==='warn'? 'no' : '';
+  return `<span class="tag ${color}" title="${s.note}">季节 ${s.label}</span> <span class="muted">${s.short}</span>`;
+}
+
 </script>
 
 
@@ -532,9 +601,9 @@ const RULE_DESC = {
   }
   function renderSectors(){
     const typeName=boardType==='hy'?'行业':'概念'; const list=boards[boardType];
-    $('sectorTime').textContent=typeName+' '+list.length+' 个 · 更新 '+new Date(sectorLoadedAt[boardType]||Date.now()).toLocaleTimeString('zh-CN',{hour12:false});
+    $('sectorTime').innerHTML=typeName+' '+list.length+' 个 · 更新 '+new Date(sectorLoadedAt[boardType]||Date.now()).toLocaleTimeString('zh-CN',{hour12:false})+(seasonHintText()? ' · '+seasonHintText() : '');
     $('sectorList').innerHTML=list.map((s,i)=>`<div class="row" data-node="${s.node}">
-      <div><div class="name">${i+1}. ${s.name} <span class="tag ${s.hot?'no':s.cold?'no':'ok'}">${s.hot?'过热':s.cold?'退潮':'适中'}</span>${s.pts>=3?'<span class="tag ok">板块评分 '+s.pts+'</span>':''}${s.ratio>=0.4?'<span class="tag">涨多跌少</span>':''}</div>
+      <div><div class="name">${i+1}. ${s.name} <span class="tag ${s.hot?'no':s.cold?'no':'ok'}">${s.hot?'过热':s.cold?'退潮':'适中'}</span>${seasonChip(s.name)}${s.pts>=3?'<span class="tag ok">板块评分 '+s.pts+'</span>':''}${s.ratio>=0.4?'<span class="tag">涨多跌少</span>':''}</div>
       <div class="meta">${s.count} 只 · 均涨 ${s.avg.toFixed(2)}% · 上涨 ${s.up}/${s.count} · ${fmtAmt(s.amt)} · 领涨 ${s.lead.name} ${s.lead.changepercent>0?'+':''}${s.lead.changepercent}%</div></div>
       <div class="num ${cls(s.avg)}">${s.avg.toFixed(2)}%</div></div>`).join('');
     $('sectorList').querySelectorAll('.row').forEach(el=>el.addEventListener('click',()=>openSector(el.dataset.node)));
@@ -549,7 +618,7 @@ const RULE_DESC = {
     const s=[...boards.hy,...boards.gn].find(x=>x.node===node); if(!s) return;
     currentNode=node;
     $('sectorDetail').style.display='block'; $('sectorCard').style.display='none'; $('scanCard').style.display='none';
-    $('sdName').textContent=s.name; $('sdStrength').textContent='强度计算中…';
+    $('sdName').innerHTML=s.name+' '+seasonChip(s.name,true); $('sdStrength').textContent='强度计算中…';
     $('sdStocks').innerHTML='<div class="status"><span class="loader"></span>加载成分股…</div>'; window.scrollTo({top:0});
     try{
       const arr=(await getSinaConstituents(node)).filter(x=>!/^[489]/.test(String(x.code))).slice(0,30); const quotes=await getQuotes(arr.map(x=>txCode(x.code)));
@@ -722,7 +791,7 @@ const RULE_DESC = {
     const p=PUSH; $('pushCard').style.display='block'; const c=p.counts||{};
     $('pushMeta').textContent=(p.version? p.version+' · ':'')+p.slot+' · '+p.time+(c.boardsHit? ' · 板块 '+c.boardsHit+'/'+c.boardsTotal+' · 候选 '+p.items.length:' · 候选 '+p.items.length)+(c.ctrl? ' · 对照 '+c.ctrl:'')+(p.warnings&&p.warnings.length? ' · ⚠️写入告警':'');
     if(p.warnings&&p.warnings.length) setTimeout(()=>toast(p.warnings.join('；')),300);
-    $('pushBoards').textContent='入选板块：'+(p.boards||[]).map(b=>b.name+'（'+b.type+' '+(b.ret5>=0?'+':'')+(+b.ret5).toFixed(2)+'% · '+(+b.score).toFixed(0)+'分）').join('、')+(p.boardsNote? '。'+p.boardsNote:'');
+    $('pushBoards').innerHTML='入选板块：'+(p.boards||[]).map(b=>b.name+'（'+b.type+' '+(b.ret5>=0?'+':'')+(+b.ret5).toFixed(2)+'% · '+(+b.score).toFixed(0)+'分）'+seasonChip(b.name)).join('、')+(p.boardsNote? '。'+p.boardsNote:'')+(seasonHintText()? '<br>'+seasonHintText():'');
     const order=t=>t==='突破候选'?0:1; const items=p.items.slice().sort((a,b)=>order(a.tier)-order(b.tier)||b.score-a.score);
     $('pushOut').innerHTML=['突破候选','异动观察'].map(t=>{ const g=items.filter(x=>x.tier===t);
       return '<h3 style="margin-top:10px">'+t+' <span class="muted">'+g.length+' 只</span></h3>'+(g.length? g.map(x=>`<div class="row" data-code="${x.code}" style="cursor:pointer"><div><div class="name">${x.name} <span class="muted">${x.code}</span> <span class="tag ${t==='突破候选'?'tier-a':'tier-b'}">${t==='异动观察'?'异动观察 · 等 4 号突破':t} ${(+x.score).toFixed(1)}</span></div><div class="meta">${(x.boards||[]).join(' / ')} · 异动日 ${x.anomaly||'—'}${x.note? ' · '+x.note:''}${x.pct!=null? ' · 现价 '+fmtPct(x.pct)+' · 换手 '+x.turnover+'%':''}${x.d1c? ' · ★已站稳3日':''}${x.exec_risk? ' · ⚠️'+x.exec_risk:''}</div></div></div>`).join('') : '<div class="empty">本档暂无</div>'); }).join('')

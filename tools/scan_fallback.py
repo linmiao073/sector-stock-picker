@@ -49,6 +49,35 @@ def get(url, gbk=False, timeout=12):
     raise err
 
 
+# ---------- 季节标签（只标注，不进打分） ----------
+# 实测口径：2024-01~2026-12 新浪行业板块（成交额前 400 成分）等权月度收益
+SEASON = {
+    1: {"label": "1月·消费不灵", "short": "1月消费并未偏强（酿酒 −2.8% vs 其他月 −0.9%）", "own": ["酿酒行业", "食品行业", "商业百货", "家电行业", "酒店旅游"], "alias": ["白酒概念", "婴童概念", "奢侈品"]},
+    2: {"label": "2月·农业偏多", "short": "2月农业偏多（农林牧渔 +4.6% vs 其他月 +0.3%）", "own": ["农林牧渔", "农药化肥"], "alias": ["生态农业", "生物育种", "土地流转", "乡村振兴", "猪肉", "鸡肉", "水产品"]},
+    3: {"label": "3月·两会无行业证据", "short": "3月政策驱动的基建并未偏强（建筑建材 −1.0% vs 其他月 +0.9%）", "own": ["建筑建材", "水泥行业", "机械行业", "房地产"], "alias": ["水利建设", "雄安新区", "京津冀"]},
+    4: {"label": "4月·业绩个股逻辑", "short": "4月年报季是个股业绩逻辑，行业层面无稳定信号", "own": [], "alias": []},
+    5: {"label": "5月·电力偏多", "short": "5月电力最强（电力 +7.7% vs 其他月 +0.5%，但多在头 5 个交易日）", "own": ["电力行业", "发电设备"], "alias": ["智能电网"]},
+    6: {"label": "6月·电力兑现月", "short": "6月是电力/煤炭兑现月（电力 −8.7% vs 其他月 +2.0%）", "own": ["电力行业", "煤炭行业"], "alias": ["智能电网"]},
+    7: {"label": "7月·无稳定信号", "short": "7月没有可验证的行业季节信号", "own": [], "alias": []},
+    8: {"label": "8月·科技偏多", "short": "8月科技偏多（电子器件 +7.8% vs 其他月 +1.4%）", "own": ["电子器件", "电子信息", "传媒娱乐"], "alias": ["苹果概念", "华为概念", "小米概念", "无线耳机", "触摸屏"]},
+    9: {"label": "9月·保供偏多(衰减)", "short": "9月能源保供偏多但在衰减（供水供气 +4.3% vs 其他月 +0.1%，2026 转负）", "own": ["供水供气", "煤炭行业", "石油行业"], "alias": ["页岩气", "可燃冰"]},
+    10: {"label": "10月·无稳定信号", "short": "10月无稳定行业信号（2024-10 数据被 9·24 行情扭曲）", "own": [], "alias": []},
+    11: {"label": "11月·排序唯一较稳", "short": "11月是全年排序最稳的月份，但幅度小", "own": [], "alias": []},
+    12: {"label": "12月·小盘逆风", "short": "12月机构排名的钱挪去权重，微盘被杀（小市值20% −4.2% vs 其他月 +0.63%）", "own": [], "alias": []},
+}
+
+
+def season_tag(name):
+    """返回 (标签, 是否实测) 或 None"""
+    cur = SEASON.get(dt.date.today().month)
+    if not cur:
+        return None
+    if name in cur["own"]:
+        return cur["label"], True
+    if name in cur["alias"]:
+        return cur["label"], False
+    return None
+
 def pmap(fn, items, size=12):
     with ThreadPoolExecutor(size) as ex:
         return list(ex.map(lambda x: _safe(fn, x), items))
@@ -383,6 +412,7 @@ def main():
                    "pct": r["pct"], "turnover": r["turnover"], "price": r["price"], "hits": r["hits"],
                    "d1c": r["d1c"], "exec_risk": r["exec_risk"]} for r in cands],
         "note": "板块涨跌幅为成分股等权近似；日K为" + ("前复权（腾讯）" if USE_TX else "不复权（新浪，腾讯通道不可用时降级）") + "；异动放量按成交量倍数计；当日数据源：" + BAR_SOURCE + "。",
+        "season": ({"month": now.month, "label": SEASON[now.month]["label"], "short": SEASON[now.month]["short"]} if now.month in SEASON else None),
         "quote": "结果为复盘思路的量化筛选，仅作研究参考，不构成投资建议。",
         "warnings": [],
     }
@@ -418,7 +448,13 @@ def main():
         print("⚠️ " + w)
     print("入选板块：")
     for b in sel:
-        print(f"- {b['name']}（{b['type']}）· 近5日 {b['ret5']:+.2f}% · 近20日 {b['ret20']:+.2f}% · 评分 {b['score']}")
+        st_ = season_tag(b["name"])
+        mark = ""
+        if st_:
+            mark = f"  [季节: {st_[0]}{'' if st_[1] else '·外推'}]"
+        print(f"- {b['name']}（{b['type']}）· 近5日 {b['ret5']:+.2f}% · 近20日 {b['ret20']:+.2f}% · 评分 {b['score']}{mark}")
+    if now.month in SEASON:
+        print(f"季节标签（只标注、不进打分）：{SEASON[now.month]['short']}")
     if hot:
         print(out["boardsNote"])
     for t in ("异动观察", "突破候选"):
